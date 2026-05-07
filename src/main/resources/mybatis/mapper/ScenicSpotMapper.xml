@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.scenic.mapper.ScenicSpotMapper">
+    <!-- 通用结果映射（下划线转驼峰） -->
+    <resultMap id="BaseResultMap" type="com.scenic.entity.ScenicSpot">
+        <id column="spot_id" property="spotId"/>
+        <result column="scenic_name" property="scenicName"/>
+        <result column="spot_name" property="spotName"/>
+        <result column="specific_location" property="specificLocation"/>
+        <result column="architecture_param" property="architectureParam"/>
+        <result column="core_function" property="coreFunction"/>
+        <result column="culture_connotation" property="cultureConnotation"/>
+        <result column="detailed_intro" property="detailedIntro"/>
+        <result column="highlights" property="highlights"/>
+        <result column="open_info" property="openInfo"/>
+        <result column="img_url" property="imgUrl"/>
+    </resultMap>
+</mapper>

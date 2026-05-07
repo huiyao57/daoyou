@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>数字人配置 - 灵山胜境数字人</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .sidebar {
+            height: 100vh;
+            background-color: #343a40;
+            color: white;
+            padding-top: 20px;
+        }
+        .sidebar a {
+            color: white;
+            text-decoration: none;
+            display: block;
+            padding: 10px 20px;
+        }
+        .sidebar a:hover {
+            background-color: #495057;
+        }
+        .content {
+            padding: 20px;
+        }
+        .config-card {
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            padding: 20px;
+        }
+        .avatar-preview {
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            background-color: #eee;
+            margin: 20px auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+    </style>
+</head>
+<body>
+<div class="container-fluid">
+    <div class="row">
+        <!-- 侧边栏 -->
+        <div class="col-md-2 sidebar">
+            <h4 class="text-center mb-4">后台管理</h4>
+            <a href="/admin/dashboard">数据大屏</a>
+            <a href="/admin/knowledge">知识库管理</a>
+            <a href="/admin/avatar">数字人配置</a>
+            <a href="/admin/report">游客报告</a>
+        </div>
+
+        <!-- 主内容区 -->
+        <div class="col-md-10 content">
+            <h2 class="mb-4">数字人形象配置</h2>
+
+            <div class="config-card">
+                <form id="avatarForm">
+                    <input type="hidden" id="configId" name="id" th:value="${config?.id}">
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">形象选择</label>
+                                <select class="form-select" id="avatarUrl" name="avatarUrl" required>
+                                    <option value="avatar1" th:selected="${config?.avatarUrl == 'avatar1'}">形象一</option>
+                                    <option value="avatar2" th:selected="${config?.avatarUrl == 'avatar2'}">形象二</option>
+                                    <option value="avatar3" th:selected="${config?.avatarUrl == 'avatar3'}">形象三</option>
+                                </select>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">服装风格</label>
+                                <select class="form-select" id="clothingStyle" name="clothingStyle" required>
+                                    <option value="traditional" th:selected="${config?.clothingStyle == 'traditional'}">传统服饰</option>
+                                    <option value="modern" th:selected="${config?.clothingStyle == 'modern'}">现代服饰</option>
+                                    <option value="casual" th:selected="${config?.clothingStyle == 'casual'}">休闲风格</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">声音类型</label>
+                                <select class="form-select" id="voiceType" name="voiceType" required>
+                                    <option value="female" th:selected="${config?.voiceType == 'female'}">女性声音</option>
+                                    <option value="male" th:selected="${config?.voiceType == 'male'}">男性声音</option>
+                                    <option value="child" th:selected="${config?.voiceType == 'child'}">童声</option>
+                                </select>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">场景风格</label>
+                                <select class="form-select" id="sceneStyle" name="sceneStyle" required>
+                                    <option value="ancient" th:selected="${config?.sceneStyle == 'ancient'}">古风场景</option>
+                                    <option value="modern" th:selected="${config?.sceneStyle == 'modern'}">现代场景</option>
+                                    <option value="nature" th:selected="${config?.sceneStyle == 'nature'}">自然场景</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3 form-check">
+                        <input type="checkbox" class="form-check-input" id="isActive" name="isActive" value="1" th:checked="${config?.isActive == 1}">
+                        <label class="form-check-label" for="isActive">设为当前使用配置</label>
+                    </div>
+
+                    <button type="button" class="btn btn-primary" onclick="saveConfig()">保存配置</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/jquery@3.6.0/dist/jquery.min.js"></script>
+<script>
+    function saveConfig() {
+        let formData = $('#avatarForm').serialize();
+        $.post('/admin/avatar/save', formData, function(res) {
+            if (res.code === 200) {
+                alert('配置保存成功');
+            } else {
+                alert('保存失败');
+            }
+        });
+    }
+</script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.scenic.mapper.DigitalHumanConfigMapper">
+    <select id="getActiveOne" resultType="com.scenic.entity.DigitalHumanConfig">
+        select * from digital_human_config where is_active=1 limit 1
+    </select>
+    <insert id="saveOrUpdate">
+        replace into digital_human_config
+        (id,avatar_url,clothing_style,voice_type,scene_style,is_active,update_time)
+        values(#{id},#{avatarUrl},#{clothingStyle},#{voiceType},#{sceneStyle},#{isActive},now())
+    </insert>
+</mapper>

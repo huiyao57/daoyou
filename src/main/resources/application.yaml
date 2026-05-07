@@ -1,0 +1,27 @@
+spring:
+  datasource:
+    url: jdbc:mysql://localhost:3306/scenic_db?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai
+    username: root
+    password: 123456
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+  thymeleaf:
+    prefix: classpath:/templates/
+    suffix: .html
+    encoding: UTF-8
+
+  file:
+    upload-path: D:/scenic_uploads/
+
+# 豆包API配置
+volcengine:
+  ark:
+    api-key: your-api-key-here
+    endpoint: your-endpoint-here
+
+# MyBatis 配置（不能写在 spring 下面！）
+mybatis:
+  mapper-locations: classpath:mybatis/mapper/*.xml
+  type-aliases-package: com.scenic.entity
+  configuration:
+    map-underscore-to-camel-case: true

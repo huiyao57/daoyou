@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.scenic.mapper.KnowledgeBaseMapper">
+    <select id="listAll" resultType="com.scenic.entity.KnowledgeBase">
+        select * from knowledge_base order by create_time desc
+    </select>
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        insert into knowledge_base(type,title,content,spot_id)
+        values(#{type},#{title},#{content},#{spotId})
+    </insert>
+    <update id="update">
+        update knowledge_base set
+        type=#{type},title=#{title},content=#{content},spot_id=#{spotId},update_time=now()
+        where id=#{id}
+    </update>
+    <delete id="deleteById">
+        delete from knowledge_base where id=#{id}
+    </delete>
+    <select id="getTotalKnowledge" resultType="java.lang.String">
+        select group_concat(content separator '；') from knowledge_base
+    </select>
+</mapper>

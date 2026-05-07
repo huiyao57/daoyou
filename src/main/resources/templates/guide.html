@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>游览攻略 - 灵山胜境旅游网</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Montserrat:wght@300;400;500&family=Noto+Serif+SC:wght@400;500;600&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', 'Montserrat', 'Microsoft YaHei', sans-serif;
+            background-color: #f8f9fa;
+            color: #2c3e4e;
+            line-height: 1.6;
+        }
+
+        .page-wrapper {
+            max-width: 1400px;
+            margin: 0 auto;
+            background-color: #ffffff;
+            box-shadow: 0 0 40px rgba(0,0,0,0.03);
+        }
+
+        .main-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5rem 3rem;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid rgba(0,0,0,0.03);
+        }
+
+        .logo {
+            font-family: 'Cormorant Garamond', 'Noto Serif SC', serif;
+            font-size: 2rem;
+            font-weight: 500;
+            letter-spacing: 2px;
+            color: #1e3c4f;
+            text-transform: uppercase;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2.5rem;
+            align-items: center;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: #2c3e4e;
+            font-family: 'Inter', 'Montserrat', 'Microsoft YaHei', sans-serif;
+            font-weight: 400;
+            font-size: 0.9rem;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: #7a9cac;
+        }
+
+        .hero {
+            position: relative;
+            width: 100%;
+            height: 65vh;
+            min-height: 450px;
+            display: flex;
+            align-items: center;
+            background-image: url('images/R-C.jpg');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            margin-bottom: 50px;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 65%;
+            height: 100%;
+            background: linear-gradient(to right, rgba(255,255,255,0.95), rgba(255,255,255,0.25), transparent);
+            z-index: 1;
+        }
+
+        .hero-text {
+            position: relative;
+            z-index: 2;
+            padding: 0 5rem;
+            max-width: 750px;
+        }
+
+        .hero-text h1 {
+            font-family: 'Cormorant Garamond', 'Noto Serif SC', serif;
+            font-size: 5rem;
+            font-weight: 400;
+            letter-spacing: 6px;
+            color: #1e3c4f;
+            line-height: 1.1;
+            margin-bottom: 1.5rem;
+        }
+
+        .hero-text .subtitle {
+            font-family: 'Inter', 'Montserrat', 'Microsoft YaHei', sans-serif;
+            font-size: 1.2rem;
+            font-weight: 300;
+            letter-spacing: 3px;
+            color: #5a6e7c;
+            text-transform: uppercase;
+        }
+
+        .main-content {
+            display: flex;
+            flex-direction: column;
+            gap: 40px;
+            padding: 0 0 50px;
+            max-width: 1200px;
+            margin: 0 auto;
+            width: 90%;
+        }
+
+        .section-title {
+            font-family: 'Cormorant Garamond', 'Noto Serif SC', serif;
+            font-size: 2.2rem;
+            font-weight: 500;
+            border-left: 5px solid #1e3c4f;
+            padding-left: 15px;
+            margin-bottom: 30px;
+            color: #1e3c4f;
+        }
+
+        .section-card {
+            background-color: #fff;
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+
+        .guide-block {
+            margin-bottom: 35px;
+        }
+
+        .guide-block:last-child {
+            margin-bottom: 0;
+        }
+
+        .guide-title {
+            font-family: 'Cormorant Garamond', 'Noto Serif SC', serif;
+            font-size: 1.3rem;
+            font-weight: 500;
+            color: #1e3c4f;
+            margin-bottom: 15px;
+        }
+
+        .guide-text {
+            font-family: 'Inter', 'Montserrat', 'Microsoft YaHei', sans-serif;
+            font-size: 1rem;
+            font-weight: 400;
+            line-height: 1.9;
+            color: #2c3e4e;
+            text-align: justify;
+            margin-bottom: 10px;
+        }
+
+        .guide-text strong {
+            font-family: 'Inter', 'Montserrat', 'Microsoft YaHei', sans-serif;
+            color: #1e3c4f;
+            font-weight: 500;
+        }
+
+        .guide-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 10px 0 20px 0;
+            font-size: 0.95rem;
+        }
+
+        .guide-table th {
+            font-family: 'Inter', 'Montserrat', 'Microsoft YaHei', sans-serif;
+            background-color: #1e3c4f;
+            color: #fff;
+            padding: 12px 15px;
+            text-align: center;
+            font-weight: 500;
+            letter-spacing: 1px;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+        }
+
+        .guide-table td {
+            font-family: 'Inter', 'Montserrat', 'Microsoft YaHei', sans-serif;
+            border: 1px solid #e8ecef;
+            padding: 10px 15px;
+            text-align: center;
+            color: #2c3e4e;
+            font-weight: 400;
+        }
+
+        .guide-table tr:nth-child(even) {
+            background-color: #f9fafb;
+        }
+
+        .guide-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+            margin-top: 0.5rem;
+        }
+
+        .guide-tag {
+            font-family: 'Inter', 'Montserrat', 'Microsoft YaHei', sans-serif;
+            display: inline-block;
+            background-color: #eef2f5;
+            color: #2c3e4e;
+            padding: 0.5rem 1.2rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 400;
+            letter-spacing: 0.5px;
+            transition: background 0.3s;
+        }
+
+        .guide-tag:hover {
+            background-color: #dce4e8;
+        }
+
+        .fade-up {
+            opacity: 0;
+            transform: translateY(40px) scale(0.95);
+            transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1),
+                        transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .fade-up.active {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+
+        .footer {
+            background: #1e3c4f;
+            color: #e0e6ea;
+            padding: 4rem 3rem 2rem;
+            margin-top: 2rem;
+        }
+
+        .footer-grid {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+            padding-bottom: 2rem;
+        }
+
+        .footer-col h4 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.2rem;
+            margin-bottom: 1rem;
+            color: white;
+            font-weight: 400;
+        }
+
+        .footer-col p {
+            font-family: 'Inter', 'Montserrat', 'Microsoft YaHei', sans-serif;
+            font-weight: 300;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .copyright {
+            text-align: center;
+            margin-top: 2rem;
+            font-weight: 300;
+            font-size: 0.85rem;
+            opacity: 0.8;
+            font-family: 'Inter', 'Montserrat', 'Microsoft YaHei', sans-serif;
+        }
+
+        @media (max-width: 768px) {
+            .main-nav {
+                flex-direction: column;
+                gap: 1rem;
+                padding: 1rem;
+            }
+            .hero {
+                height: 45vh;
+                min-height: 320px;
+            }
+            .hero-text {
+                padding: 0 2rem;
+            }
+            .hero-text h1 {
+                font-size: 3rem;
+            }
+            .section-card {
+                padding: 20px;
+            }
+            .guide-table {
+                font-size: 0.8rem;
+            }
+            .guide-table th, .guide-table td {
+                padding: 8px 6px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<div class="page-wrapper">
+
+    <nav class="main-nav">
+        <div class="logo">灵山胜境</div>
+        <div class="nav-links">
+            <a href="/">首页</a>
+            <a href="/culture">灵山文化</a>
+            <a href="/scenic">景点介绍</a>
+            <a href="/guide">游览攻略</a>
+            <a href="/message">留言</a>
+        </div>
+    </nav>
+
+    <section class="hero">
+        <div class="hero-text">
+            <h1>游览攻略</h1>
+            <p class="subtitle">实用信息 · 精选路线</p>
+        </div>
+    </section>
+
+    <main class="main-content">
+
+        <section class="section-card fade-up">
+            <h2 class="section-title">实用游览信息</h2>
+
+            <!-- 门票价格 -->
+            <div class="guide-block">
+                <div class="guide-title">门票价格与优惠政策</div>
+                <table class="guide-table">
+                    <tr>
+                        <th>票种</th>
+                        <th>价格</th>
+                        <th>适用人群</th>
+                    </tr>
+                    <tr th:each="info : ${guideList}" th:if="${info.ticketType != null}">
+                        <td th:text="${info.ticketType}"></td>
+                        <td th:text="${info.ticketPrice}"></td>
+                        <td th:text="${info.ticketDesc}"></td>
+                    </tr>
+                </table>
+            </div>
+
+            <!-- 必看表演 -->
+            <div class="guide-block">
+                <div class="guide-title">必看表演时间</div>
+                <p class="guide-text" th:each="info : ${guideList}" th:if="${info.showName != null and info.showName != ''}">
+                    • <span th:text="${info.showName}"></span>：
+                    <span th:text="${info.showTime}"></span>
+                    <span th:if="${info.showDesc != null}" th:text="${info.showDesc}"></span>
+                </p>
+            </div>
+
+            <!-- 餐饮住宿 -->
+            <div class="guide-block" th:with="foodInfo=${guideList[0].foodInfo}, hotelInfo=${guideList[0].hotelInfo}">
+                <div class="guide-title">餐饮与住宿推荐</div>
+                <p class="guide-text">
+                    <strong>餐饮：</strong> <span th:text="${foodInfo}"></span><br>
+                    <strong>住宿：</strong> <span th:text="${hotelInfo}"></span>
+                </p>
+            </div>
+
+            <!-- 出行贴士 -->
+            <div class="guide-block" th:with="travelTips=${guideList[0].travelTips}">
+                <div class="guide-title">出行必备贴士</div>
+                <p class="guide-text" th:text="${travelTips}"></p>
+            </div>
+        </section>
+
+        <!-- 个性化路线（这里先保留静态，也可以改成数据库读取） -->
+        <section class="section-card fade-up">
+            <h2 class="section-title">个性化游览路线</h2>
+
+            <div class="guide-block">
+                <div class="guide-title">1. 历史文化深度路线（约6小时）</div>
+                <p class="guide-text">
+                    适合对佛教历史、建筑艺术、文化典故感兴趣的游客，全程以讲解与体验为主，路线完整覆盖灵山核心文化点位。
+                </p>
+                <p class="guide-text">
+                    <strong>推荐路线：</strong><br>
+                    南门 → 灵山大照壁 → 胜境广场 → 佛手广场 → 祥符禅寺 → 杏坛广场 → 灵山大佛 → 灵山梵宫 → 五印坛城 → 三圣殿
+                </p>
+                <p class="guide-text"><strong>体验亮点：</strong></p>
+                <div class="guide-tags">
+                    <span class="guide-tag">祥符禅寺撞钟</span>
+                    <span class="guide-tag">梵宫《吉祥颂》</span>
+                    <span class="guide-tag">登大佛抱佛脚</span>
+                    <span class="guide-tag">五印坛城转经</span>
+                </div>
+            </div>
+
+            <div class="guide-block">
+                <div class="guide-title">2. 自然风光全景路线（约5小时）</div>
+                <p class="guide-text">
+                    以观景、摄影、休闲漫步为主，适合喜欢山水风光、太湖全景、禅意园林的游客，节奏舒缓。
+                </p>
+                <p class="guide-text">
+                    <strong>推荐路线：</strong><br>
+                    南门 → 佛足坛 → 九龙灌浴 → 菩提大道 → 灵山大佛 → 曼飞龙塔 → 灵山精舍 → 梵宫广场
+                </p>
+                <p class="guide-text"><strong>体验亮点：</strong></p>
+                <div class="guide-tags">
+                    <span class="guide-tag">九龙灌浴接圣水</span>
+                    <span class="guide-tag">太湖日落拍摄</span>
+                    <span class="guide-tag">禅意园林漫步</span>
+                    <span class="guide-tag">灵山精舍素斋</span>
+                </div>
+            </div>
+
+            <div class="guide-block">
+                <div class="guide-title">3. 亲子家庭轻松路线（约4小时）</div>
+                <p class="guide-text">
+                    适合带老人、儿童出行，景点间距近、互动体验多，节奏轻松不赶路，安全舒适。
+                </p>
+                <p class="guide-text">
+                    <strong>推荐路线：</strong><br>
+                    南门 → 九龙灌浴 → 佛手广场 → 百子戏弥勒 → 灵山梵宫 → 五印坛城
+                </p>
+                <p class="guide-text"><strong>体验亮点：</strong></p>
+                <div class="guide-tags">
+                    <span class="guide-tag">摸佛手祈福</span>
+                    <span class="guide-tag">百子戏弥勒互动</span>
+                    <span class="guide-tag">亲子抱佛脚</span>
+                    <span class="guide-tag">特色素面体验</span>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="footer">
+        <div class="footer-grid">
+            <div class="footer-col">
+                <h4>联系我们</h4>
+                <p>电话: 0576-XXXXXXXX</p>
+                <p>邮箱: info@taizhou-tourism.com</p>
+                <p>台州市文化和广电旅游体育局</p>
+                <p>地址：台州市白云山南路323号</p>
+            </div>
+            <div class="footer-col">
+                <h4>关注我们</h4>
+                <p>微信公众号：台州旅游网</p>
+                <p>微博：台州旅游网</p>
+                <p>抖音：台州旅游网</p>
+            </div>
+        </div>
+        <div class="copyright">
+            <p>© 2024 台州旅游网 版权所有 · 灵山胜境官方呈现</p>
+        </div>
+    </footer>
+
+</div>
+
+<script>
+    const fadeEls = document.querySelectorAll('.fade-up');
+    function checkFade() {
+        fadeEls.forEach(el => {
+            const rect = el.getBoundingClientRect();
+            if (rect.top < window.innerHeight - 100) {
+                el.classList.add('active');
+            }
+        });
+    }
+    window.addEventListener('scroll', checkFade);
+    window.addEventListener('load', checkFade);
+</script>
+
+</body>
+</html>

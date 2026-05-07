@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>留言 - 灵山胜境旅游网</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Montserrat:wght@300;400,500&family=Noto+Serif+SC:wght@400,500,600&family=Inter:wght@300,400,500&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', 'Montserrat', 'Microsoft YaHei', sans-serif;
+            background-color: #f8f9fa;
+            color: #2c3e4e;
+            line-height: 1.6;
+        }
+
+        .page-wrapper {
+            max-width: 1400px;
+            margin: 0 auto;
+            background-color: #ffffff;
+            box-shadow: 0 0 40px rgba(0,0,0,0.03);
+        }
+
+        .main-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5rem 3rem;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid rgba(0,0,0,0.03);
+        }
+
+        .logo {
+            font-family: 'Cormorant Garamond', 'Noto Serif SC', serif;
+            font-size: 2rem;
+            font-weight: 500;
+            letter-spacing: 2px;
+            color: #1e3c4f;
+            text-transform: uppercase;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2.5rem;
+            align-items: center;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: #2c3e4e;
+            font-weight: 400;
+            font-size: 0.9rem;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: #7a9cac;
+        }
+
+        .hero {
+            position: relative;
+            width: 100%;
+            height: 55vh;
+            min-height: 380px;
+            display: flex;
+            align-items: center;
+            background-image: url('images/995663dd8f68f9b5.jpg_r_480x360x95_309ac48c.jpg');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            margin-bottom: 50px;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 65%;
+            height: 100%;
+            background: linear-gradient(to right, rgba(255,255,255,0.95), rgba(255,255,255,0.25), transparent);
+            z-index: 1;
+        }
+
+        .hero-text {
+            position: relative;
+            z-index: 2;
+            padding: 0 5rem;
+            max-width: 750px;
+        }
+
+        .hero-text h1 {
+            font-family: 'Cormorant Garamond', 'Noto Serif SC', serif;
+            font-size: 5rem;
+            font-weight: 400;
+            letter-spacing: 6px;
+            color: #1e3c4f;
+            line-height: 1.1;
+            margin-bottom: 1rem;
+        }
+
+        .hero-text .subtitle {
+            font-size: 1.1rem;
+            font-weight: 300;
+            letter-spacing: 3px;
+            color: #5a6e7c;
+            text-transform: uppercase;
+        }
+
+        .main-content {
+            display: flex;
+            flex-direction: column;
+            gap: 40px;
+            padding: 0 0 50px;
+            max-width: 700px;
+            margin: 0 auto;
+            width: 90%;
+        }
+
+        .section-title {
+            font-family: 'Cormorant Garamond', 'Noto Serif SC', serif;
+            font-size: 2rem;
+            font-weight: 500;
+            border-left: 5px solid #1e3c4f;
+            padding-left: 15px;
+            margin-bottom: 25px;
+            color: #1e3c4f;
+            text-align: left;
+        }
+
+        .section-card {
+            background: #fff;
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            margin-bottom: 0;
+        }
+
+        .msg-form {
+            width: 100%;
+            max-width: 500px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .form-group label {
+            font-family: 'Inter', 'Montserrat', 'Microsoft YaHei', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: #1e3c4f;
+            letter-spacing: 0.5px;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            font-family: 'Inter', 'Montserrat', 'Microsoft YaHei', sans-serif;
+            padding: 12px 15px;
+            border: 1px solid #dce4e8;
+            border-radius: 5px;
+            font-size: 0.9rem;
+            font-weight: 400;
+            color: #2c3e4e;
+            background: #fafbfc;
+            transition: border-color 0.3s;
+            outline: none;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            border-color: #7a9cac;
+        }
+
+        .form-group textarea {
+            min-height: 130px;
+            resize: vertical;
+        }
+
+        .submit-btn {
+            font-family: 'Inter', 'Montserrat', 'Microsoft YaHei', sans-serif;
+            padding: 12px;
+            background: #1e3c4f;
+            color: #fff;
+            border: none;
+            border-radius: 5px;
+            font-size: 0.95rem;
+            font-weight: 500;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: background 0.3s;
+            text-transform: uppercase;
+        }
+
+        .submit-btn:hover {
+            background: #2c4b5e;
+        }
+
+        /* 留言列表：固定高度、隐藏滚动条、自动滚动 */
+        .msg-list {
+            max-width: 500px;
+            margin: 0 auto;
+            height: 400px; /* 固定高度 */
+            overflow: hidden; /* 隐藏滚动条 */
+            position: relative;
+        }
+
+        .msg-content-wrap {
+            position: absolute;
+            width: 100%;
+        }
+
+        .msg-item {
+            padding: 18px 20px;
+            border: 1px solid #e8ecef;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            background: #fafbfc;
+            margin-bottom: 15px;
+        }
+
+        .msg-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .msg-name {
+            font-family: 'Cormorant Garamond', 'Noto Serif SC', serif;
+            font-weight: 500;
+            font-size: 1.1rem;
+            color: #1e3c4f;
+        }
+
+        .msg-time {
+            font-family: 'Inter', 'Montserrat', 'Microsoft YaHei', sans-serif;
+            color: #999;
+            font-size: 0.8rem;
+            font-weight: 300;
+        }
+
+        .msg-content {
+            font-family: 'Inter', 'Montserrat', 'Microsoft YaHei', sans-serif;
+            color: #4a5b68;
+            font-weight: 400;
+            line-height: 1.7;
+        }
+
+        .fade-up {
+            opacity: 0;
+            transform: translateY(40px) scale(0.95);
+            transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1),
+                        transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .fade-up.active {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+
+        .footer {
+            background: #1e3c4f;
+            color: #e0e6ea;
+            padding: 3rem 2rem;
+            margin-top: 2rem;
+            text-align: center;
+        }
+
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .footer-content p {
+            font-family: 'Inter', 'Montserrat', 'Microsoft YaHei', sans-serif;
+            font-weight: 300;
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .copyright {
+            font-family: 'Inter', 'Montserrat', 'Microsoft YaHei', sans-serif;
+            font-weight: 300;
+            font-size: 0.85rem;
+            opacity: 0.7;
+            margin-top: 1rem;
+        }
+
+        @media (max-width: 768px) {
+            .main-nav {
+                flex-direction: column;
+                gap: 1rem;
+                padding: 1rem;
+            }
+            .hero {
+                height: 40vh;
+                min-height: 280px;
+            }
+            .hero-text {
+                padding: 0 2rem;
+            }
+            .hero-text h1 {
+                font-size: 3rem;
+            }
+            .section-card {
+                padding: 20px;
+            }
+            .msg-list {
+                height: 300px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<div class="page-wrapper">
+
+    <!-- 导航 -->
+    <nav class="main-nav">
+        <div class="logo">灵山胜境</div>
+        <div class="nav-links">
+            <a th:href="@{/}">首页</a>
+            <a th:href="@{/culture}">灵山文化</a>
+            <a th:href="@{/scenic}">景点介绍</a>
+            <a th:href="@{/guide}">游览攻略</a>
+            <a th:href="@{/message}">留言</a>
+        </div>
+    </nav>
+
+    <section class="hero">
+        <div class="hero-text">
+            <h1>在线留言</h1>
+            <p class="subtitle">分享您的灵山之旅</p>
+        </div>
+    </section>
+
+    <main class="main-content">
+
+        <!-- 提交留言表单 → 提交到数据库 -->
+        <section class="section-card fade-up">
+            <h2 class="section-title">写下您的留言</h2>
+            <form class="msg-form" th:action="@{/message/submit}" method="post">
+                <div class="form-group">
+                    <label>姓名</label>
+                    <input type="text" name="username" placeholder="请输入您的姓名" required>
+                </div>
+                <div class="form-group">
+                    <label>联系方式</label>
+                    <input type="text" name="phone" placeholder="请输入手机号">
+                </div>
+                <div class="form-group">
+                    <label>留言内容</label>
+                    <textarea name="content" placeholder="请输入您的建议或咨询" required></textarea>
+                </div>
+                <button type="submit" class="submit-btn">提交留言</button>
+            </form>
+        </section>
+
+        <!-- 从数据库读取留言（自动循环滚动） -->
+        <section class="section-card fade-up">
+            <h2 class="section-title">游客留言</h2>
+            <div class="msg-list" id="msgList">
+                <div class="msg-content-wrap" id="msgWrap">
+                    <div class="msg-item" th:each="msg : ${messageList}">
+                        <div class="msg-header">
+                            <span class="msg-name" th:text="${msg.username}">游客</span>
+                            <span class="msg-time" th:text="${msg.createTime}">时间</span>
+                        </div>
+                        <div class="msg-content" th:text="${msg.content}">内容</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="footer">
+        <div class="footer-content">
+            <p>灵山胜境 · 东方佛国</p>
+            <p>地址：江苏省无锡市滨湖区马山镇</p>
+            <div class="copyright">
+                <p>© 2024 灵山胜境旅游网 版权所有</p>
+            </div>
+        </div>
+    </footer>
+
+</div>
+
+<script>
+    // 淡入动画
+    const fadeEls = document.querySelectorAll('.fade-up');
+    function checkFade() {
+        fadeEls.forEach(el => {
+            const rect = el.getBoundingClientRect();
+            if (rect.top < window.innerHeight - 100) {
+                el.classList.add('active');
+            }
+        });
+    }
+    window.addEventListener('scroll', checkFade);
+    window.addEventListener('load', checkFade);
+
+    // 自动循环滚动（速度适合阅读）
+    const msgList = document.getElementById('msgList');
+    const msgWrap = document.getElementById('msgWrap');
+    let scrollSpeed = 0.8; // 最佳阅读速度：0.8px/帧
+    let pos = 0;
+    let timer;
+
+    function startAutoScroll() {
+        // 复制内容实现无缝循环
+        const items = msgWrap.innerHTML;
+        msgWrap.innerHTML += items;
+
+        // 滚动函数
+        function scroll() {
+            pos -= scrollSpeed;
+            // 滚到一半时重置，无缝衔接
+            if (pos <= -msgWrap.offsetHeight / 2) {
+                pos = 0;
+            }
+            msgWrap.style.transform = `translateY(${pos}px)`;
+            timer = requestAnimationFrame(scroll);
+        }
+        scroll();
+    }
+
+    // 鼠标悬停暂停，离开继续
+    msgList.addEventListener('mouseenter', () => {
+        cancelAnimationFrame(timer);
+    });
+    msgList.addEventListener('mouseleave', () => {
+        timer = requestAnimationFrame(scroll);
+    });
+
+    // 页面加载完成后启动
+    window.addEventListener('load', startAutoScroll);
+</script>
+
+</body>
+</html>

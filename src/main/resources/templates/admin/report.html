@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>游客报告 - 灵山胜境数字人</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .sidebar {
+            height: 100vh;
+            background-color: #343a40;
+            color: white;
+            padding-top: 20px;
+        }
+        .sidebar a {
+            color: white;
+            text-decoration: none;
+            display: block;
+            padding: 10px 20px;
+        }
+        .sidebar a:hover {
+            background-color: #495057;
+        }
+        .content {
+            padding: 20px;
+        }
+        .report-card {
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        .log-table {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+    </style>
+</head>
+<body>
+<div class="container-fluid">
+    <div class="row">
+        <!-- 侧边栏 -->
+        <div class="col-md-2 sidebar">
+            <h4 class="text-center mb-4">后台管理</h4>
+            <a href="/admin/dashboard">数据大屏</a>
+            <a href="/admin/knowledge">知识库管理</a>
+            <a href="/admin/avatar">数字人配置</a>
+            <a href="/admin/report">游客报告</a>
+        </div>
+
+        <!-- 主内容区 -->
+        <div class="col-md-10 content">
+            <h2 class="mb-4">游客感受度报告</h2>
+
+            <!-- 报告摘要（安全写法，空数据不报错） -->
+            <div class="report-card">
+                <h5>报告摘要</h5>
+                <pre class="bg-light p-3 rounded" th:text="${report != null ? report : '暂无报告数据'}">暂无报告数据</pre>
+            </div>
+
+            <!-- 详细对话日志（加非空判断 + 无数据提示） -->
+            <div class="report-card">
+                <h5>详细对话日志</h5>
+                <div class="log-table">
+                    <table class="table table-striped table-sm">
+                        <thead>
+                        <tr>
+                            <th>时间</th>
+                            <th>游客问题</th>
+                            <th>AI回答</th>
+                            <th>情感标签</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:if="${logList != null and not #lists.isEmpty(logList)}" th:each="log : ${logList}">
+                            <td th:text="${log.createTime}"></td>
+                            <td th:text="${log.userQuestion}"></td>
+                            <td th:text="${log.aiAnswer}"></td>
+                            <td th:text="${log.emotionTag}"></td>
+                        </tr>
+                        <tr th:if="${logList == null or #lists.isEmpty(logList)}">
+                            <td colspan="4" class="text-center">暂无对话日志</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/jquery@3.6.0/dist/jquery.min.js"></script>
+</body>
+</html>

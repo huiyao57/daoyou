@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>灵山胜境 · 东方佛国</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500,600&family=Montserrat:wght@300,400,500&family=Noto+Serif+SC:wght@400,500,600&family=Inter:wght@300,400,500&display=swap" rel="stylesheet">
+    <style>
+        * {
+          margin: 0;
+          padding: 0;
+          box-sizing: border-box;
+        }
+
+        body {
+          background-color: #f8f9fa;
+          font-family: 'Inter', 'Montserrat', 'Microsoft YaHei', sans-serif;
+          color: #2c3e4e;
+          line-height: 1.6;
+          scroll-behavior: smooth;
+        }
+
+        .page-wrapper {
+          max-width: 1400px;
+          margin: 0 auto;
+          background-color: #ffffff;
+          box-shadow: 0 0 40px rgba(0,0,0,0.03);
+        }
+
+        .main-nav {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          padding: 1.5rem 3rem;
+          background: rgba(255, 255, 255, 0.95);
+          backdrop-filter: blur(10px);
+          position: sticky;
+          top: 0;
+          z-index: 100;
+          border-bottom: 1px solid rgba(0,0,0,0.03);
+        }
+
+        .logo {
+          font-family: 'Cormorant Garamond', 'Noto Serif SC', serif;
+          font-size: 2rem;
+          font-weight: 500;
+          letter-spacing: 2px;
+          color: #1e3c4f;
+          text-transform: uppercase;
+        }
+
+        .nav-links {
+          display: flex;
+          gap: 2.5rem;
+          align-items: center;
+        }
+
+        .nav-links a {
+          text-decoration: none;
+          color: #2c3e4e;
+          font-weight: 400;
+          font-size: 0.9rem;
+          letter-spacing: 1px;
+          text-transform: uppercase;
+          transition: color 0.3s;
+        }
+
+        .nav-links a:hover {
+          color: #7a9cac;
+        }
+
+        .hero {
+          position: relative;
+          width: 100%;
+          height: 85vh;
+          min-height: 600px;
+          display: flex;
+          align-items: center;
+          background-image: url('images/01041120004haukg71B27_D_10000_1200.jpg');
+          background-size: cover;
+          background-position: center;
+          background-repeat: no-repeat;
+        }
+
+        .hero::before {
+          content: '';
+          position: absolute;
+          left: 0;
+          top: 0;
+          width: 65%;
+          height: 100%;
+          background: linear-gradient(to right, rgba(255,255,255,0.95), rgba(255,255,255,0.25), transparent);
+          z-index: 1;
+        }
+
+        .hero-left {
+          position: relative;
+          z-index: 2;
+          padding: 0 5rem;
+          max-width: 750px;
+        }
+
+        .hero-left h1 {
+          font-family: 'Cormorant Garamond', 'Noto Serif SC', serif;
+          font-size: 5rem;
+          font-weight: 400;
+          letter-spacing: 6px;
+          color: #1e3c4f;
+          line-height: 1.1;
+          margin-bottom: 1.5rem;
+        }
+
+        .hero-left .subtitle {
+          font-size: 1.2rem;
+          font-weight: 300;
+          letter-spacing: 3px;
+          color: #5a6e7c;
+          margin-bottom: 2.5rem;
+          text-transform: uppercase;
+        }
+
+        .hero-left .hero-btn {
+          background: #1e3c4f;
+          border: none;
+          color: white;
+          padding: 0.9rem 2.5rem;
+          font-size: 0.9rem;
+          text-transform: uppercase;
+          letter-spacing: 2px;
+          cursor: pointer;
+          font-weight: 500;
+          transition: background 0.3s;
+          align-self: flex-start;
+          border-radius: 2px;
+        }
+
+        .hero-left .hero-btn:hover {
+          background: #2c4b5e;
+        }
+
+        .section-title {
+          font-family: 'Cormorant Garamond', 'Noto Serif SC', serif;
+          font-size: 2.8rem;
+          font-weight: 500;
+          letter-spacing: 3px;
+          color: #1e3c4f;
+          margin-bottom: 0.8rem;
+          text-align: center;
+        }
+
+        .section-subtitle {
+          text-align: center;
+          color: #5a6e7c;
+          font-weight: 300;
+          font-size: 1.1rem;
+          margin-bottom: 3rem;
+          letter-spacing: 1px;
+        }
+
+        .overview-section {
+          padding: 5rem 3rem;
+          background: #ffffff;
+        }
+
+        .overview-text {
+          max-width: 1000px;
+          margin: 0 auto;
+          font-size: 1rem;
+          line-height: 2;
+          color: #2c3e4e;
+          text-align: justify;
+        }
+
+        .spots-section {
+          padding: 1rem 3rem 5rem;
+          background: #ffffff;
+          max-width: 1200px;
+          margin: 0 auto;
+        }
+
+        .spot-item {
+          display: flex;
+          flex-direction: row-reverse;
+          align-items: flex-start;
+          gap: 60px;
+          margin-bottom: 80px;
+          padding-bottom: 60px;
+          border-bottom: 1px solid #eee;
+        }
+
+        .spot-item:last-child {
+          border-bottom: 0;
+          margin-bottom: 0;
+          padding-bottom: 0;
+        }
+
+        .spot-info {
+          flex: 1;
+        }
+
+        .spot-images {
+          width: 480px;
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 15px;
+        }
+
+        .spot-images img {
+          width: 100%;
+          height: 140px;
+          object-fit: cover;
+          border-radius: 2px;
+        }
+
+        .spot-images .main-img {
+          grid-column: 1 / -1;
+          height: 300px;
+        }
+
+        .spot-name {
+          font-size: 24px;
+          font-weight: bold;
+          margin-bottom: 25px;
+          color: #1e3c4f;
+        }
+
+        .spot-name span {
+          background: #d32f2f;
+          color: #fff;
+          padding: 3px 12px;
+          margin-right: 12px;
+          border-radius: 3px;
+          font-size: 16px;
+        }
+
+        .info-row {
+          font-size: 15px;
+          margin-bottom: 12px;
+        }
+
+        .info-label {
+          color: #1e3c4f;
+          font-weight: 600;
+        }
+
+        .desc-text {
+          margin: 25px 0;
+          font-size: 15px;
+          color: #555;
+        }
+
+        .nearby-section h4 {
+          font-size: 16px;
+          margin: 30px 0 15px;
+          color: #1e3c4f;
+        }
+
+        .tags {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 12px;
+        }
+
+        .tag {
+          background: #f7f7f7;
+          padding: 6px 14px;
+          font-size: 13px;
+          color: #666;
+        }
+
+        .fade-up {
+          opacity: 0;
+          transform: translateY(40px) scale(0.95);
+          transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1),
+                      transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .fade-up.active {
+          opacity: 1;
+          transform: translateY(0) scale(1);
+        }
+
+        .footer {
+          background: #1e3c4f;
+          color: #e0e6ea;
+          padding: 4rem 3rem 2rem;
+          margin-top: 2rem;
+        }
+
+        .footer-grid {
+          display: flex;
+          justify-content: space-between;
+          flex-wrap: wrap;
+          gap: 2rem;
+          max-width: 1200px;
+          margin: 0 auto;
+          border-bottom: 1px solid rgba(255,255,255,0.2);
+          padding-bottom: 2rem;
+        }
+
+        .footer-col h4 {
+          font-family: 'Cormorant Garamond', serif;
+          font-size: 1.4rem;
+          margin-bottom: 1rem;
+          color: white;
+          font-weight: 400; letter-spacing: 1px;
+        }
+
+        .footer-col p {
+          font-weight: 300;
+          margin-bottom: 0.5rem;
+          font-size: 0.9rem;
+        }
+
+        .copyright {
+          text-align: center;
+          margin-top: 2rem;
+          font-weight: 300;
+          font-size: 0.85rem;
+          opacity: 0.8;
+        }
+
+        html {
+          scroll-behavior: smooth;
+        }
+
+        @media (max-width: 768px) {
+          .main-nav {
+            flex-direction: column;
+            gap: 1rem;
+            padding: 1rem;
+          }
+          .hero-left {
+            padding: 0 2rem;
+            text-align: center;
+          }
+          .hero-left h1 {
+            font-size: 3rem;
+          }
+          .hero-left .hero-btn {
+            margin: 0 auto;
+          }
+          .overview-section,
+          .spots-section {
+            padding: 3rem 1.5rem;
+          }
+          .spot-item {
+            flex-direction: column;
+          }
+          .spot-images {
+            width: 100%;
+          }
+        }
+    </style>
+</head>
+<body>
+
+<div class="page-wrapper">
+
+    <!-- 导航 → 全部改成正确跳转 -->
+    <nav class="main-nav">
+        <div class="logo">灵山胜境</div>
+        <div class="nav-links">
+            <a href="/">首页</a>
+            <a href="/culture">灵山文化</a>
+            <a href="/scenic">景点介绍</a>
+            <a href="/guide">游览攻略</a>
+            <a href="/message">留言</a>
+        </div>
+    </nav>
+
+    <!-- 顶部大图 -->
+    <section class="hero">
+        <div class="hero-left">
+            <h1>东方佛国</h1>
+            <p class="subtitle">千年历史渊源 · 太湖灵山胜境</p>
+            <!-- 按钮点击 → 跳转到景区概况 -->
+            <button class="hero-btn" onclick="scrollToSpots()">探索圣地</button>
+        </div>
+    </section>
+
+    <!-- 景区概况 加id用于跳转 -->
+    <section class="overview-section" id="overviewSection">
+        <h2 class="section-title fade-up">景区概况 · 千年历史渊源</h2>
+        <div class="overview-text">
+            <p>&emsp;&emsp;灵山胜境坐落于江苏省无锡市太湖西北部的马山镇，地处秦履峰、青龙山、白虎山三山环抱之间，占地面积约30万平方米，是国家5A级旅游景区、世界佛教论坛永久会址，被誉为“东方佛国”和“太湖佛国”。</p><br>
+            <p><strong>一、小灵山的佛教缘起</strong><br>
+                &emsp;&emsp;景区历史可追溯至1300多年前的唐代贞观年间，与玄奘法师西行取经紧密相连。玄奘归来途经马山，见此地“层峦丛翠，曲水净秀，山形酷似印度灵鹫山”，遂赐名“小灵山”，并嘱咐大弟子窥基法师在此住持道场、兴建小灵山庵，奠定灵山佛教根基。此地背靠灵山主峰，面朝太湖碧波，左右青龙、白虎二山环抱，形成“前有照、后有靠、左右有抱”的格局。</p><br>
+            <p><strong>二、祥符禅寺的千年兴衰</strong><br>
+                &emsp;&emsp;小灵山庵历经数百年发展，至北宋大中祥符年间，宋真宗赵恒赐额“祥符禅寺”，寺院规模不断扩大，成为江南名刹。千年间，祥符禅寺屡经兴废：南宋遭兵燹，元代重建；明代达到鼎盛；清末民初毁于战火，仅存千年银杏、六角古井与残垣。</p><br>
+            <p><strong>三、现代灵山胜境的崛起</strong><br>
+                &emsp;&emsp;1994年，修复祥符禅寺、建造灵山大佛工程奠基；1997年灵山大佛落成开光，成为景区标志；2003年二期九龙灌浴建成；2006—2009年三期建成灵山梵宫、五印坛城、曼飞龙塔；后续又建成灵山精舍、佛学院等，最终形成集信仰、艺术、文化、旅游于一体的大型佛教文化景区。</p>
+        </div>
+    </section>
+
+    <!-- 给核心景点加 ID → 用于跳转 -->
+    <section class="spots-section" id="coreSpots">
+        <h2 class="section-title fade-up">核心景点</h2>
+        <p class="section-subtitle">感悟东方佛国的庄严与智慧</p>
+
+        <div class="spot-item">
+            <div class="spot-info">
+                <div class="spot-name fade-up"><span>1</span>灵山大佛</div>
+                <div class="info-row"><span class="info-label">基本数据:</span> 通高88米，佛体79米，莲花瓣9米，总用铜725吨</div>
+                <div class="info-row"><span class="info-label">建造工艺:</span> 1560块铜壁板拼装，现代科技与传统工艺结合</div>
+                <div class="info-row"><span class="info-label">佛教意义:</span> 右手无畏印除痛苦，左手与愿印赐欢乐，五方五佛之东方佛</div>
+                <div class="info-row"><span class="info-label">游玩体验:</span> 登216级台阶抱佛脚，俯瞰太湖全景，祈福纳祥</div>
+                <p class="desc-text">灵山大佛是世界最高露天青铜释迦牟尼立像，为灵山胜境标志性建筑。佛像庄严巍峨，与自然山水相融，登顶可抱佛脚祈福，是灵山最具代表性的景观。</p>
+                <div class="nearby-section">
+                    <h4>附近景点</h4>
+                    <div class="tags">
+                        <div class="tag">佛手广场 200米</div>
+                        <div class="tag">祥符禅寺 300米</div>
+                        <div class="tag">九龙灌浴 500米</div>
+                        <div class="tag">灵山梵宫 紧邻</div>
+                    </div>
+                </div>
+            </div>
+            <div class="spot-images">
+                <img src="images/08e835e22e980d998a5685301a2a27f7~tplv-be4g95zd3a-image.jpeg" alt="灵山大佛" class="main-img">
+                <img src="images/439bb23bc5a5f843af7f6cc1c274c77c.jpg" alt="灵山大佛登云道">
+                <img src="images/963138046fb4d5370ae88f1ae0edb23a~tplv-be4g95zd3a-image.jpeg" alt="灵山大佛全景">
+            </div>
+        </div>
+
+        <div class="spot-item">
+            <div class="spot-info">
+                <div class="spot-name fade-up"><span>2</span>灵山梵宫</div>
+                <div class="info-row"><span class="info-label">建筑规模:</span> 建筑面积7.2万平方米，融合石窟与华藏塔建筑风格</div>
+                <div class="info-row"><span class="info-label">核心艺术:</span> 星空穹顶、琉璃壁画、东阳木雕、敦煌壁画工艺</div>
+                <div class="info-row"><span class="info-label">文化地位:</span> 世界佛教论坛主会场，佛教艺术卢浮宫</div>
+                <div class="info-row"><span class="info-label">特色体验:</span> 观看《吉祥颂》演出， immersive佛教文化体验</div>
+                <p class="desc-text">灵山梵宫集传统工艺与现代科技于一体，内部金碧辉煌，艺术珍品荟萃，是当代佛教建筑与艺术的巅峰之作。</p>
+                <div class="nearby-section">
+                    <h4>附近景点</h4>
+                    <div class="tags">
+                        <div class="tag">五印坛城 300米</div>
+                        <div class="tag">九龙灌浴 400米</div>
+                        <div class="tag">曼飞龙塔 400米</div>
+                        <div class="tag">三圣殿 500米</div>
+                    </div>
+                </div>
+            </div>
+            <div class="spot-images">
+                <img src="images/4fe31af65f10f8f146aae3e02b11c046~tplv-be4g95zd3a-image.jpeg" alt="灵山梵宫" class="main-img">
+                <img src="images/34e40281357f2525a1f3a62b4bb1b0d3~tplv-be4g95zd3a-image.jpeg" alt="梵宫内部">
+                <img src="images/be702bf4dccf508a30e09057a92b512c~tplv-be4g95zd3a-image.jpeg" alt="梵宫夜景">
+            </div>
+        </div>
+
+        <div class="spot-item">
+            <div class="spot-info">
+                <div class="spot-name fade-up"><span>3</span>九龙灌浴</div>
+                <div class="info-row"><span class="info-label">基本数据:</span> 总高27.5米，青铜重260吨，太子佛像高7.2米</div>
+                <div class="info-row"><span class="info-label">表演内容:</span> 莲花开启，太子佛旋转，九龙喷水沐浴</div>
+                <div class="info-row"><span class="info-label">佛教意义:</span> 再现释迦牟尼诞生九龙吐水的神圣场景</div>
+                <div class="info-row"><span class="info-label">特色体验:</span> 接祈福圣水，观赏彩虹水幕，拍照打卡</div>
+                <p class="desc-text">九龙灌浴是灵山动态景观代表，以音乐、喷泉、雕塑结合，生动呈现佛陀诞生场景，是游客必看的祈福景观。</p>
+                <div class="nearby-section">
+                    <h4>附近景点</h4>
+                    <div class="tags">
+                        <div class="tag">菩提大道 紧邻</div>
+                        <div class="tag">百子戏弥勒 300米</div>
+                        <div class="tag">佛手广场 200米</div>
+                        <div class="tag">灵山梵宫 400米</div>
+                    </div>
+                </div>
+            </div>
+            <div class="spot-images">
+                <img src="images/1c4e385ce6656dc0605403344b78b281~tplv-be4g95zd3a-image.jpeg" alt="九龙灌浴" class="main-img">
+                <img src="images/592b2f1162c1cb2a7e2e81bceb42dc58~tplv-be4g95zd3a-image.jpeg" alt="九龙灌浴表演">
+                <img src="images/e92370d346f5c3b158ed71f37ab82e8a~tplv-be4g95zd3a-image.jpeg" alt="喷泉景观">
+            </div>
+        </div>
+
+        <div class="spot-item">
+            <div class="spot-info">
+                <div class="spot-name fade-up"><span>4</span>五印坛城</div>
+                <div class="info-row"><span class="info-label">建筑风格:</span> 藏传佛教风格，金顶红墙，占地约5000平方米</div>
+                <div class="info-row"><span class="info-label">内部艺术:</span> 供奉五方五佛，1500平方米纯手工壁画</div>
+                <div class="info-row"><span class="info-label">佛教意义:</span> 展示藏传佛教文化，象征福慧双增</div>
+                <div class="info-row"><span class="info-label">游玩体验:</span> 转经筒祈福，绕坛城，俯瞰灵山全景</div>
+                <p class="desc-text">五印坛城原汁原味呈现藏传佛教文化，色彩浓烈、庄严神圣，可体验转经、祈福等藏式习俗，感受多元佛教文化。</p>
+                <div class="nearby-section">
+                    <h4>附近景点</h4>
+                    <div class="tags">
+                        <div class="tag">灵山梵宫 300米</div>
+                        <div class="tag">香水海 紧邻</div>
+                        <div class="tag">曼飞龙塔 300米</div>
+                        <div class="tag">三圣殿 400米</div>
+                    </div>
+                </div>
+            </div>
+            <div class="spot-images">
+                <img src="images/8e9c0d7e366ab40d35bf2d69a66ca56c.jpg" alt="五印坛城" class="main-img">
+                <img src="images/672f02adaea5821dac35b503cf810985~tplv-be4g95zd3a-image.jpeg" alt="坛城内部">
+                <img src="images/b2eeffa73c9b07a86f6c76c8b37581f6~tplv-be4g95zd3a-image.jpeg" alt="转经廊">
+            </div>
+        </div>
+
+        <div class="spot-item">
+            <div class="spot-info">
+                <div class="spot-name fade-up"><span>5</span>祥符禅寺</div>
+                <div class="info-row"><span class="info-label">历史渊源:</span> 始建于唐贞观年间，北宋赐名，千年江南名刹</div>
+                <div class="info-row"><span class="info-label">历史遗存:</span> 千年银杏、六角古井、江南第一钟（12.8吨）</div>
+                <div class="info-row"><span class="info-label">文化地位:</span> 灵山佛教发源地，玄奘法师赐名小灵山</div>
+                <div class="info-row"><span class="info-label">祈福体验:</span> 撞钟祈福，香火参拜，感受古刹禅意</div>
+                <p class="desc-text">祥符禅寺历经千年兴衰，是灵山最具历史底蕴的古寺，寺内古迹众多，香火绵延，是感受佛教历史文化的必游之地。</p>
+                <div class="nearby-section">
+                    <h4>附近景点</h4>
+                    <div class="tags">
+                        <div class="tag">灵山大佛 300米</div>
+                        <div class="tag">杏坛广场 紧邻</div>
+                        <div class="tag">佛前广场 200米</div>
+                        <div class="tag">江南第一钟 寺内</div>
+                    </div>
+                </div>
+            </div>
+            <div class="spot-images">
+                <img src="images/87b165bd5bccebe2706aef2f6277eb89~tplv-be4g95zd3a-image.jpeg" alt="祥符禅寺" class="main-img">
+                <img src="images/83819c0dae5c4e915df1f65dfb588fd1~tplv-be4g95zd3a-image.jpeg" alt="寺庙建筑">
+                <img src="images/dd9a5fbd10f36e095ce11b2af4cf6391~tplv-be4g95zd3a-image.jpeg" alt="古寺银杏">
+            </div>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <div class="footer-grid">
+            <div class="footer-col">
+                <h4>联系我们</h4>
+                <p>电话: 0510-85680366</p>
+                <p>地址：江苏省无锡市滨湖区马山镇灵山胜境</p>
+            </div>
+            <div class="footer-col">
+                <h4>关注我们</h4>
+                <p>微信公众号：灵山胜境</p>
+                <p>微博：灵山胜境官方</p>
+            </div>
+        </div>
+        <div class="copyright">
+            <p>© 2025 灵山胜境旅游网 版权所有</p>
+        </div>
+    </footer>
+
+</div>
+
+<script>
+    // 点击探索圣地 → 平滑滚动到景区概况（不被顶部导航遮挡）
+    function scrollToSpots() {
+      const target = document.getElementById('overviewSection');
+      const headerOffset = 100;
+      const elementPosition = target.getBoundingClientRect().top;
+      const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
+
+      window.scrollTo({
+        top: offsetPosition,
+        behavior: 'smooth'
+      });
+    }
+
+    const fadeUpElements = document.querySelectorAll('.fade-up');
+    function isInViewport(el) {
+      const rect = el.getBoundingClientRect();
+      return rect.top < (window.innerHeight || document.documentElement.clientHeight) - 100 && rect.bottom > 0;
+    }
+    function handleScrollAnimation() {
+      fadeUpElements.forEach(el => {
+        if (isInViewport(el)) el.classList.add('active');
+      });
+    }
+    window.addEventListener('scroll', handleScrollAnimation);
+    handleScrollAnimation();
+</script>
+</body>
+</html>
