@@ -2,12 +2,11 @@ package com.scenic.controller;
 
 import com.scenic.entity.InteractionLog;
 import com.scenic.entity.KnowledgeBase;
-import com.scenic.service.DigitalHumanService;
 import com.scenic.service.InteractionLogService;
 import com.scenic.service.KnowledgeBaseService;
 import com.scenic.util.DoubaoChatUtil;
 import com.scenic.util.MilvusUtil;
-import com.scenic.util.DoubaoEmbeddingUtil;
+import com.scenic.util.EmbeddingUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
@@ -38,29 +37,23 @@ public class ChatController {
         }
 
         try {
-            // 1. 将用户问题转为向量
-            List<Double> queryEmbedding = DoubaoEmbeddingUtil.getEmbedding(question);
+            List<Double> queryEmbedding = EmbeddingUtil.getEmbedding(question);
             
-            // 2. 从 Milvus 检索最相关的 3 段知识
             List<MilvusUtil.VectorResult> results = MilvusUtil.search(queryEmbedding, 3);
             
-            // 3. 构建上下文
             String context = results.stream()
                     .map(MilvusUtil.VectorResult::getText)
                     .collect(Collectors.joining("\n\n"));
             
-            // 4. 构建 Prompt
             String prompt = "你是灵山胜境的数字导游，请基于以下知识回答用户问题：\n\n" +
                            context + "\n\n用户问题：" + question + "\n\n请简洁准确地回答。";
             
-            // 5. 调用 AI
             String answer = doubaoChatUtil.chat(prompt);
             
-            // 6. 记录日志
             InteractionLog log = new InteractionLog();
             log.setUserQuestion(question);
             log.setAiAnswer(answer);
-            log.setEmotionTag("一般");
+            log.setEmotionTag(analyzeEmotion(question));
             log.setCreateTime(LocalDateTime.now());
             interactionLogService.saveLog(log);
             
@@ -74,6 +67,17 @@ public class ChatController {
             result.put("answer", "抱歉，系统繁忙，请稍后再试。");
             return result;
         }
+    }
+
+    private String analyzeEmotion(String question) {
+        if (question.contains("好") || question.contains("棒") || question.contains("美") 
+            || question.contains("喜欢") || question.contains("精彩") || question.contains("满意")) {
+            return "积极";
+        } else if (question.contains("差") || question.contains("不好") || question.contains("失望")
+            || question.contains("糟糕") || question.contains("不满意") || question.contains("慢")) {
+            return "消极";
+        }
+        return "一般";
     }
 
     private String matchKnowledge(String q) {

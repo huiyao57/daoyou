@@ -10,34 +10,58 @@ import io.milvus.param.collection.FieldType;
 import io.milvus.param.index.CreateIndexParam;
 import io.milvus.param.IndexType;
 import io.milvus.param.MetricType;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Configuration;
 
 import jakarta.annotation.PostConstruct;
+import java.util.concurrent.TimeUnit;
 
 @Configuration
 public class MilvusInitConfig {
 
-    private static final String COLLECTION_NAME = "knowledge_vector";
-    private static final String HOST = "localhost";
-    private static final int PORT = 19530;
+    private static final Logger log = LoggerFactory.getLogger(MilvusInitConfig.class);
+
+    // 从 application.yaml 读取配置
+    @Value("${milvus.host}")
+    private String host;
+
+    @Value("${milvus.port}")
+    private int port;
+
+    @Value("${milvus.collection-name}")
+    private String collectionName;
 
     @PostConstruct
     public void init() {
-        MilvusServiceClient client = new MilvusServiceClient(
-                ConnectParam.newBuilder().withHost(HOST).withPort(PORT).build()
-        );
-
+        log.info("🔄 尝试初始化 Milvus 连接... [{}:{}]", host, port);
+        
+        MilvusServiceClient client = null;
         try {
-            // 1. 检查集合是否存在 (返回值是 R<Boolean>)
-            R<Boolean> response = client.hasCollection(
-                    HasCollectionParam.newBuilder()
-                            .withCollectionName(COLLECTION_NAME)
+            client = new MilvusServiceClient(
+                    ConnectParam.newBuilder()
+                            .withHost(host)
+                            .withPort(port)
+                            .withConnectTimeout(5, TimeUnit.SECONDS)
                             .build()
             );
 
-            // 如果 response.getData() 为 false，说明不存在
+            R<Boolean> response = client.hasCollection(
+                    HasCollectionParam.newBuilder()
+                            .withCollectionName(collectionName)
+                            .build()
+            );
+
+            if (response.getStatus() != R.Status.Success.getCode()) {
+                log.warn("️ Milvus 连接失败: {}。应用将继续启动，但向量检索功能不可用。", 
+                        response.getMessage());
+                return;
+            }
+
             if (!response.getData()) {
-                // 2. 创建集合
+                log.info("📦 正在创建 Milvus 集合: {}", collectionName);
+                
                 FieldType idField = FieldType.newBuilder()
                         .withName("id")
                         .withDataType(DataType.Int64)
@@ -54,22 +78,21 @@ public class MilvusInitConfig {
                 FieldType vectorField = FieldType.newBuilder()
                         .withName("vector")
                         .withDataType(DataType.FloatVector)
-                        .withDimension(1024) // 确保与豆包 Embedding 维度一致
+                        .withDimension(1024)
                         .build();
 
                 client.createCollection(
                         CreateCollectionParam.newBuilder()
-                                .withCollectionName(COLLECTION_NAME)
+                                .withCollectionName(collectionName)
                                 .addFieldType(idField)
                                 .addFieldType(textField)
                                 .addFieldType(vectorField)
                                 .build()
                 );
 
-                // 3. 创建索引
                 client.createIndex(
                         CreateIndexParam.newBuilder()
-                                .withCollectionName(COLLECTION_NAME)
+                                .withCollectionName(collectionName)
                                 .withFieldName("vector")
                                 .withIndexType(IndexType.IVF_FLAT)
                                 .withMetricType(MetricType.COSINE)
@@ -77,15 +100,22 @@ public class MilvusInitConfig {
                                 .build()
                 );
 
-                System.out.println("✅ Milvus 集合创建成功！");
+                log.info("✅ Milvus 集合 [{}] 创建成功！", collectionName);
             } else {
-                System.out.println("⚠️ Milvus 集合已存在，跳过创建。");
+                log.info("️ Milvus 集合 [{}] 已存在，跳过创建。", collectionName);
             }
+            
         } catch (Exception e) {
-            System.err.println("❌ Milvus 初始化失败：" + e.getMessage());
-            e.printStackTrace();
+            log.warn("⚠️ Milvus 初始化失败: {}。应用将继续启动，但向量检索功能不可用。", e.getMessage());
+            log.debug("Milvus 详细错误信息", e);
         } finally {
-            client.close();
+            if (client != null) {
+                try {
+                    client.close();
+                } catch (Exception e) {
+                    log.debug("关闭 Milvus 客户端异常", e);
+                }
+            }
         }
     }
 }

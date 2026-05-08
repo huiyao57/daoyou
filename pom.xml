@@ -22,6 +22,9 @@
         <java.version>17</java.version>
         <!-- 强制指定 MyBatis Plus 版本以适配 Spring Boot 3 -->
         <mybatis-plus.version>3.5.6</mybatis-plus.version>
+
+        <!-- 新增：统一管理 DJL 版本，防止版本冲突 -->
+        <djl.version>0.28.0</djl.version>
     </properties>
 
     <dependencies>
@@ -105,6 +108,16 @@
             <groupId>io.milvus</groupId>
             <artifactId>milvus-sdk-java</artifactId>
             <version>2.4.0</version>
+            <exclusions>
+                <exclusion>
+                    <groupId>org.slf4j</groupId>
+                    <artifactId>slf4j-reload4j</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>org.slf4j</groupId>
+                    <artifactId>slf4j-log4j12</artifactId>
+                </exclusion>
+            </exclusions>
         </dependency>
 
         <!-- Hutool 工具类（简化文件操作） -->
@@ -115,6 +128,21 @@
         </dependency>
 
     </dependencies>
+
+    <!-- 新增：显式添加 DJL 官方仓库，解决阿里云找不到 native 库的问题 -->
+    <repositories>
+        <repository>
+            <id>central</id>
+            <url>https://repo.maven.apache.org/maven2</url>
+        </repository>
+        <repository>
+            <id>sonatype-snapshots</id>
+            <url>https://oss.sonatype.org/content/repositories/snapshots</url>
+            <snapshots>
+                <enabled>true</enabled>
+            </snapshots>
+        </repository>
+    </repositories>
 
     <build>
         <plugins>

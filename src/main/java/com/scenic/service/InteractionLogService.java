@@ -11,4 +11,6 @@ public interface InteractionLogService {
     List<Map<String,Object>> getEmotionCount();
     List<InteractionLog> getAllLog();
     Map<String, Object> buildReport();
+    int getWeekCount();
+    List<Map<String,Object>> getSatisfactionTrend();
 }

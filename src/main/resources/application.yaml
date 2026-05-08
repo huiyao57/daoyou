@@ -13,11 +13,13 @@ spring:
   file:
     upload-path: D:/scenic_uploads/
 
-# 豆包API配置
+# 豆包聊天 API 配置（仅用于对话，Embedding 使用本地模型）
 volcengine:
   ark:
-    api-key: your-api-key-here
-    endpoint: your-endpoint-here
+    api-key: a1423e7a-62be-49a8-a3be-3dc5fcc2e37e
+    endpoint: ep-20260410215855-v2m72
+server:
+  port: 8080
 
 # MyBatis 配置（不能写在 spring 下面！）
 mybatis:
@@ -25,3 +27,14 @@ mybatis:
   type-aliases-package: com.scenic.entity
   configuration:
     map-underscore-to-camel-case: true
+
+# Milvus 向量数据库配置
+milvus:
+  host: localhost
+  port: 19530
+  collection-name: knowledge_vector
+
+# Python Embedding 服务配置
+python:
+  embedding:
+    url: http://localhost:8000/embedding

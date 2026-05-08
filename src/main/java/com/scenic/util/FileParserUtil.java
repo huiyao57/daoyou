@@ -1,5 +1,6 @@
 package com.scenic.util;
 
+import org.apache.pdfbox.Loader;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.text.PDFTextStripper;
 import org.apache.poi.xwpf.usermodel.XWPFDocument;
@@ -8,7 +9,6 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
-import java.util.List;
 
 public class FileParserUtil {
 
@@ -43,7 +43,7 @@ public class FileParserUtil {
     }
 
     private static String parsePdf(InputStream is) throws Exception {
-        try (PDDocument doc = PDDocument.load(is)) {
+        try (PDDocument doc = Loader.loadPDF(is.readAllBytes())) {
             PDFTextStripper stripper = new PDFTextStripper();
             return stripper.getText(doc);
         }

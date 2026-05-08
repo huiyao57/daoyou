@@ -14,7 +14,7 @@ public class DoubaoChatUtil {
 
     private static final String API_KEY = "a1423e7a-62be-49a8-a3be-3dc5fcc2e37e";
     private static final String API_URL = "https://ark.cn-beijing.volces.com/api/v3/chat/completions";
-    private static final String MODEL = "ep-bi-20260331155934-2rh56";
+    private static final String MODEL = "ep-20260410215855-v2m72";
 
     private static final OkHttpClient HTTP_CLIENT = new OkHttpClient.Builder()
             .connectTimeout(30, TimeUnit.SECONDS)
