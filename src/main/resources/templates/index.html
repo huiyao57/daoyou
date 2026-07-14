@@ -368,6 +368,7 @@
             <a href="/scenic">景点介绍</a>
             <a href="/guide">游览攻略</a>
             <a href="/message">留言</a>
+            <a href="/digital-human-page" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 8px 16px; border-radius: 20px; font-weight: 500; cursor: pointer;">🤖 AI导游</a>
         </div>
     </nav>
 
@@ -560,6 +561,49 @@
       });
     }
 
+    // 显示数字人提示
+    function showDigitalHumanTip() {
+        const tip = document.createElement('div');
+        tip.style.cssText = `
+            position: fixed;
+            left: 230px;
+            bottom: 320px;
+            background: rgba(30, 60, 79, 0.95);
+            color: white;
+            padding: 15px 20px;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+            z-index: 10000;
+            animation: fadeIn 0.3s ease;
+            max-width: 250px;
+        `;
+        tip.innerHTML = `
+            <div style="font-weight: 600; margin-bottom: 8px;">💡 使用提示</div>
+            <div style="font-size: 14px; line-height: 1.6;">
+                左下角的数字人可以与您对话哦！<br>
+                👆 点击数字人即可开始智能问答
+            </div>
+            <button onclick="this.parentElement.remove()"
+                style="margin-top: 10px; background: rgba(255,255,255,0.2); border: none; color: white; padding: 5px 15px; border-radius: 5px; cursor: pointer; font-size: 12px;">
+                知道了
+            </button>
+        `;
+
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes fadeIn {
+                from { opacity: 0; transform: translateY(10px); }
+                to { opacity: 1; transform: translateY(0); }
+            }
+        `;
+        document.head.appendChild(style);
+        document.body.appendChild(tip);
+
+        setTimeout(() => {
+            if (tip.parentElement) tip.remove();
+        }, 5000);
+    }
+
     const fadeUpElements = document.querySelectorAll('.fade-up');
     function isInViewport(el) {
       const rect = el.getBoundingClientRect();
@@ -573,5 +617,44 @@
     window.addEventListener('scroll', handleScrollAnimation);
     handleScrollAnimation();
 </script>
+
+<!-- 数字人悬浮组件 -->
+<script src="/digital-human/js/digital-human-widget.js"></script>
+<script>
+    // 调试代码：检查数字人组件是否加载
+    window.addEventListener('load', function() {
+        console.log('✅ 页面加载完成');
+        console.log('📦 检查数字人组件...');
+
+        setTimeout(() => {
+            const container = document.getElementById('digital-human-container');
+            if (container) {
+                console.log('✅ 数字人容器存在');
+            } else {
+                console.error('❌ 数字人容器不存在！');
+                console.log('🔍 尝试手动加载脚本...');
+
+                // 手动测试脚本是否可访问
+                fetch('/digital-human/js/digital-human-widget.js')
+                    .then(r => {
+                        console.log('📄 脚本响应状态:', r.status);
+                        return r.text();
+                    })
+                    .then(t => {
+                        console.log('📄 脚本长度:', t.length, '字符');
+                        if (t.length > 0) {
+                            console.log('✅ 脚本文件存在，可能执行出错');
+                        } else {
+                            console.error('❌ 脚本文件为空');
+                        }
+                    })
+                    .catch(e => {
+                        console.error('❌ 无法访问脚本文件:', e);
+                    });
+            }
+        }, 2000);
+    });
+</script>
+
 </body>
 </html>

@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>灵山文化 - 灵山胜境</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -19,6 +19,7 @@
             background-color: #f8f9fa;
             color: #2c3e4e;
             line-height: 1.6;
+            scroll-behavior: smooth;
         }
 
         a {
@@ -30,8 +31,15 @@
             list-style: none;
         }
 
+        .page-wrapper {
+            max-width: 1400px;
+            margin: 0 auto;
+            background-color: #ffffff;
+            box-shadow: 0 0 40px rgba(0,0,0,0.03);
+        }
+
         .container {
-            width: 90%;
+            width: 100%;
             max-width: 1200px;
             margin: 0 auto;
         }
@@ -79,17 +87,16 @@
             color: #7a9cac;
         }
 
-        /* 顶部大图 恢复你原来高度 无改动 */
+        /* 顶部大图 与首页结构、高度完全一致 */
         .hero-banner {
             position: relative;
             width: 100%;
-            height: 65vh;
-            min-height: 450px;
+            height: 85vh;
+            min-height: 600px;
             background-image: url('images/0668b806e31b6e0a60afe8d855ca9736~tplv-be4g95zd3a-image.jpeg');
             background-size: cover;
             background-position: center;
             background-repeat: no-repeat;
-            margin-bottom: 50px;
             display: flex;
             align-items: center;
             overflow: hidden;
@@ -124,7 +131,7 @@
             margin-bottom: 1.5rem;
         }
 
-        /* 【仅新增】滚动上浮动画 和首页一致 */
+        /* 滚动上浮动画 和首页一致 */
         .fade-up {
             opacity: 0;
             transform: translateY(40px) scale(0.95);
@@ -136,28 +143,31 @@
             transform: translateY(0) scale(1);
         }
 
-        /* 内容区域 原版原样 */
+        /* 内容区域 与首页间距、排版完全统一 */
         .main-content {
-            display: flex;
-            flex-direction: column;
-            gap: 40px;
-            padding-bottom: 50px;
+            padding: 5rem 3rem;
+            background: #ffffff;
+            max-width: 1200px;
+            margin: 0 auto;
         }
 
         .section-card {
             background-color: #fff;
-            border-radius: 10px;
-            padding: 30px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            border-radius: 0;
+            padding: 0;
+            box-shadow: none;
         }
 
         .section-title {
             font-family: 'Cormorant Garamond', 'Noto Serif SC', serif;
-            font-size: 2.2rem;
-            border-left: 5px solid #1e3c4f;
-            padding-left: 15px;
-            margin-bottom: 30px;
+            font-size: 2.8rem;
+            font-weight: 500;
+            letter-spacing: 3px;
             color: #1e3c4f;
+            margin-bottom: 3rem;
+            text-align: center;
+            border-left: none;
+            padding-left: 0;
         }
 
         .culture-item {
@@ -172,7 +182,7 @@
 
         .culture-item p {
             font-size: 1rem;
-            line-height: 1.9;
+            line-height: 2;
             color: #2c3e4e;
             text-align: justify;
             text-indent: 2em;
@@ -184,7 +194,7 @@
             background: #1e3c4f;
             color: #e0e6ea;
             padding: 4rem 3rem 2rem;
-            margin-top: 2rem;
+            margin-top: 0;
         }
 
         .footer-content {
@@ -227,9 +237,13 @@
             }
             .hero-text {
                 padding: 0 2rem;
+                text-align: center;
             }
             .hero-text h1 {
                 font-size: 3rem;
+            }
+            .main-content {
+                padding: 3rem 1.5rem;
             }
             .footer-content {
                 flex-direction: column;
@@ -240,71 +254,72 @@
 </head>
 
 <body>
-<nav class="main-nav">
-    <div class="logo">灵山胜境</div>
-    <div class="nav-links">
-        <a href="/">首页</a>
-        <a href="/culture">灵山文化</a>
-        <a href="/scenic">景点介绍</a>
-        <a href="/guide">游览攻略</a>
-        <a href="/message">留言</a>
-    </div>
-</nav>
-
-<section class="hero-banner">
-    <div class="hero-text">
-        <h1>灵山文化</h1>
-    </div>
-</section>
-
-<main class="container main-content">
-    <!-- 只加了 fade-up 类，别的不动 -->
-    <section class="section-card fade-up">
-        <h2 class="section-title">核心文化内涵</h2>
-
-        <div class="culture-item">
-            <h3>1. 佛教文化的深度传承</h3>
-            <p>&emsp;&emsp;灵山胜境以“小灵山”佛教渊源为根基，融合了汉传佛教与藏传佛教文化精髓，形成了独特的佛教文化体系。景区内的祥符禅寺作为千年古刹，保留了古井、银杏等历史遗存，见证了佛教在此地的千年传承。灵山大佛的建造则体现了赵朴初“五方五佛”的理念，与香港天坛大佛、四川乐山大佛、山西云冈大佛、河南龙门大佛共同构成了中国佛教的五大佛像格局，象征着佛教文化在中国的广泛传播。</p>
+<div class="page-wrapper">
+    <nav class="main-nav">
+        <div class="logo">灵山胜境</div>
+        <div class="nav-links">
+            <a href="/">首页</a>
+            <a href="/culture">灵山文化</a>
+            <a href="/scenic">景点介绍</a>
+            <a href="/guide">游览攻略</a>
+            <a href="/message">留言</a>
+            <a href="/digital-human-page" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 8px 16px; border-radius: 20px; font-weight: 500; cursor: pointer;">🤖 AI导游</a>
         </div>
+    </nav>
 
-        <div class="culture-item">
-            <h3>2. 传统艺术与现代科技的完美融合</h3>
-            <p>&emsp;&emsp;灵山胜境将传统佛教艺术与现代建筑技术、数字科技完美结合，创造了当代佛教艺术的巅峰之作。灵山梵宫被誉为“佛教艺术的卢浮宫”，融合了菩提伽耶塔风格与中国石窟艺术，内部汇集了东阳木雕、敦煌壁画、扬州漆器、景泰蓝须弥灯、寿山石雕、景德镇青花斗彩缸等多种传统工艺，同时运用了光学、声学、力学等现代科技，打造出沉浸式的佛教文化体验。</p>
-        </div>
-
-        <div class="culture-item">
-            <h3>3. 祈福文化的特色体验</h3>
-            <p>&emsp;&emsp;景区内的“九龙灌浴”“天下第一掌”“抱佛脚”等体验项目，成为游客祈福纳祥的重要方式，体现了佛教文化中“慈悲喜舍”的精神内核。这些体验项目将佛教仪式转化为游客可参与的互动活动，让游客在参与中感受佛教文化的庄严与神圣，实现了“感悟灵山，吉祥平安”的文化理念。</p>
-        </div>
-
-        <div class="culture-item">
-            <h3>4. 世界佛教文化的交流平台</h3>
-            <p>&emsp;&emsp;灵山胜境作为世界佛教论坛永久会址，已成功举办多届世界佛教论坛，成为全球佛教徒交流的重要平台。景区内的灵山梵宫圣坛可容纳千人，成为佛教文化交流、学术研讨和艺术展示的重要场所，促进了不同佛教流派、不同文化背景之间的对话与融合。</p>
+    <section class="hero-banner">
+        <div class="hero-text">
+            <h1>灵山文化</h1>
         </div>
     </section>
-</main>
 
-<footer class="footer">
-    <div class="container">
-        <div class="footer-content">
-            <div class="footer-column">
-                <h3>联系我们</h3>
-                <p>地址：江苏省无锡市滨湖区马山镇灵山胜境</p>
-                <p>电话：0510-85680366</p>
+    <main class="main-content">
+        <section class="section-card fade-up">
+            <h2 class="section-title">核心文化内涵</h2>
+
+            <div class="culture-item">
+                <h3>1. 佛教文化的深度传承</h3>
+                <p>&emsp;&emsp;灵山胜境以“小灵山”佛教渊源为根基，融合了汉传佛教与藏传佛教文化精髓，形成了独特的佛教文化体系。景区内的祥符禅寺作为千年古刹，保留了古井、银杏等历史遗存，见证了佛教在此地的千年传承。灵山大佛的建造则体现了赵朴初“五方五佛”的理念，与香港天坛大佛、四川乐山大佛、山西云冈大佛、河南龙门大佛共同构成了中国佛教的五大佛像格局，象征着佛教文化在中国的广泛传播。</p>
             </div>
-            <div class="footer-column">
-                <h3>关注我们</h3>
-                <p>微信公众号：灵山胜境</p>
-                <p>微博：灵山胜境官方微博</p>
+
+            <div class="culture-item">
+                <h3>2. 传统艺术与现代科技的完美融合</h3>
+                <p>&emsp;&emsp;灵山胜境将传统佛教艺术与现代建筑技术、数字科技完美结合，创造了当代佛教艺术的巅峰之作。灵山梵宫被誉为“佛教艺术的卢浮宫”，融合了菩提伽耶塔风格与中国石窟艺术，内部汇集了东阳木雕、敦煌壁画、扬州漆器、景泰蓝须弥灯、寿山石雕、景德镇青花斗彩缸等多种传统工艺，同时运用了光学、声学、力学等现代科技，打造出沉浸式的佛教文化体验。</p>
+            </div>
+
+            <div class="culture-item">
+                <h3>3. 祈福文化的特色体验</h3>
+                <p>&emsp;&emsp;景区内的“九龙灌浴”“天下第一掌”“抱佛脚”等体验项目，成为游客祈福纳祥的重要方式，体现了佛教文化中“慈悲喜舍”的精神内核。这些体验项目将佛教仪式转化为游客可参与的互动活动，让游客在参与中感受佛教文化的庄严与神圣，实现了“感悟灵山，吉祥平安”的文化理念。</p>
+            </div>
+
+            <div class="culture-item">
+                <h3>4. 世界佛教文化的交流平台</h3>
+                <p>&emsp;&emsp;灵山胜境作为世界佛教论坛永久会址，已成功举办多届世界佛教论坛，成为全球佛教徒交流的重要平台。景区内的灵山梵宫圣坛可容纳千人，成为佛教文化交流、学术研讨和艺术展示的重要场所，促进了不同佛教流派、不同文化背景之间的对话与融合。</p>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-column">
+                    <h3>联系我们</h3>
+                    <p>地址：江苏省无锡市滨湖区马山镇灵山胜境</p>
+                    <p>电话：0510-85680366</p>
+                </div>
+                <div class="footer-column">
+                    <h3>关注我们</h3>
+                    <p>微信公众号：灵山胜境</p>
+                    <p>微博：灵山胜境官方微博</p>
+                </div>
+            </div>
+            <div class="copyright">
+                <p>© 2026 灵山胜境 版权所有</p>
             </div>
         </div>
-        <div class="copyright">
-            <p>© 2026 灵山胜境 版权所有</p>
-        </div>
-    </div>
-</footer>
+    </footer>
+</div>
 
-<!-- 动画JS 只新增，无任何改动 -->
 <script>
     const fadeUpElements = document.querySelectorAll('.fade-up');
     function checkFadeUp() {
@@ -318,6 +333,8 @@
     window.addEventListener('scroll', checkFadeUp);
     window.addEventListener('load', checkFadeUp);
 </script>
+
+<script src="/digital-human/js/digital-human-widget.js"></script>
 
 </body>
 </html>

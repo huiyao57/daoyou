@@ -4,92 +4,466 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>游客报告 - 灵山胜境数字人</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css">
     <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', system-ui, sans-serif; }
+        body { background: #0f141f; color: #e5e7eb; min-height: 100vh; }
         .sidebar {
-            height: 100vh;
-            background-color: #343a40;
-            color: white;
-            padding-top: 20px;
+            position: fixed; left: 0; top: 0; width: 220px; height: 100vh;
+            background-color: #1a2130; color: white; padding-top: 30px;
+            z-index: 1000; border-right: 1px solid #272f40;
         }
+        .sidebar h4 { text-align: center; margin-bottom: 35px; font-size: 18px; font-weight: 600; color: #f9fafb; }
         .sidebar a {
-            color: white;
-            text-decoration: none;
-            display: block;
-            padding: 10px 20px;
+            color: #9ca3af; text-decoration: none; display: block;
+            padding: 14px 24px; transition: all 0.3s ease; font-size: 14px;
         }
-        .sidebar a:hover {
-            background-color: #495057;
+        .sidebar a:hover, .sidebar a.active { background-color: #21293b; color: #38bdf8; border-left: 3px solid #38bdf8; }
+        .content { margin-left: 220px; padding: 28px 36px; }
+        .top-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
+        .top-head h2 { font-size: 26px; font-weight: 600; color: #f9fafb; }
+        .time-filter {
+            padding: 8px 16px; background: #1a2130; border-radius: 6px;
+            font-size: 13px; color: #9ca3af; border: 1px solid #272f40;
         }
-        .content {
-            padding: 20px;
+        .main-grid {
+            display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 24px;
         }
-        .report-card {
-            background-color: white;
-            border-radius: 8px;
-            box-shadow: 0 0 10px rgba(0,0,0,0.1);
-            padding: 20px;
-            margin-bottom: 20px;
+        .panel-card {
+            background: #161d2c; border-radius: 14px; padding: 26px;
+            border: 1px solid #21293b; box-shadow: 0 4px 18px rgba(0,0,0,0.18);
+            transition: all 0.3s ease;
         }
-        .log-table {
-            max-height: 400px;
-            overflow-y: auto;
+        .panel-card:hover { border-color: #374151; }
+        .full-row { grid-column: 1 / -1; }
+        .card-header {
+            display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 22px;
+        }
+        .card-title { font-size: 15px; font-weight: 500; color: #d1d5db; }
+        .card-desc { font-size: 12px; color: #6b7280; margin-top: 4px; }
+        .icon-box {
+            width: 36px; height: 36px; border-radius: 8px;
+            display: flex; align-items: center; justify-content: center; font-size: 16px;
+        }
+        .chart-wrap { width: 100%; height: 280px; position: relative; }
+        .big-number {
+            font-size: 48px; font-weight: 700; color: #38bdf8; text-align: center; line-height: 1.2;
+        }
+        .big-number-label { font-size: 13px; color: #6b7280; text-align: center; margin-top: 4px; }
+        .stat-row { display: flex; justify-content: space-around; margin-top: 16px; }
+        .stat-item { text-align: center; }
+        .stat-value { font-size: 20px; font-weight: 600; }
+        .stat-label { font-size: 11px; color: #6b7280; margin-top: 2px; }
+        .color-positive { color: #10b981; }
+        .color-normal { color: #f59e0b; }
+        .color-negative { color: #ef4444; }
+
+        /* Tables */
+        .table-wrap {
+            max-height: 400px; overflow-y: auto; margin-top: 16px;
+        }
+        table { width: 100%; border-collapse: collapse; }
+        th {
+            text-align: left; padding: 12px; color: #9ca3af;
+            font-size: 12px; border-bottom: 1px solid #272f40; white-space: nowrap;
+        }
+        td {
+            padding: 12px; font-size: 13px; color: #d1d5db;
+            border-bottom: 1px solid #1f2937; vertical-align: top;
+        }
+        tr:hover td { background: rgba(56,189,248,0.04); }
+        .cell-max { max-width: 280px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+        /* Tags */
+        .tag {
+            display: inline-block; padding: 3px 10px; border-radius: 10px;
+            font-size: 11px; font-weight: 500;
+        }
+        .tag-positive { background: rgba(16,185,129,0.15); color: #10b981; }
+        .tag-normal { background: rgba(245,158,11,0.15); color: #f59e0b; }
+        .tag-negative { background: rgba(239,68,68,0.15); color: #ef4444; }
+
+        /* Buttons */
+        .btn {
+            padding: 6px 14px; border-radius: 6px; border: none; cursor: pointer;
+            font-size: 12px; font-weight: 500; transition: all 0.3s; text-decoration: none; display: inline-block;
+        }
+        .btn:hover { transform: translateY(-1px); }
+        .btn-danger { background: #dc2626; color: white; }
+        .btn-danger:hover { background: #ef4444; }
+        .btn-sm { padding: 4px 10px; font-size: 11px; }
+        .tab-bar {
+            display: flex; gap: 4px; margin-bottom: 20px;
+            background: #1a2130; padding: 4px; border-radius: 10px; display: inline-flex;
+        }
+        .tab-btn {
+            padding: 8px 18px; border: none; background: transparent; color: #9ca3af;
+            cursor: pointer; font-size: 13px; border-radius: 8px; transition: all 0.3s;
+        }
+        .tab-btn.active { background: #2563eb; color: white; }
+        .tab-btn:hover:not(.active) { color: #e5e7eb; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: #1a2130; }
+        ::-webkit-scrollbar-thumb { background: #374151; border-radius: 2px; }
+
+        @media (max-width: 1200px) {
+            .main-grid { grid-template-columns: 1fr 1fr; }
+            .content { margin-left: 0; padding: 20px; }
+            .sidebar { width: 100%; height: auto; position: relative; }
+        }
+        @media (max-width: 768px) {
+            .main-grid { grid-template-columns: 1fr; }
         }
     </style>
 </head>
 <body>
-<div class="container-fluid">
-    <div class="row">
-        <!-- 侧边栏 -->
-        <div class="col-md-2 sidebar">
-            <h4 class="text-center mb-4">后台管理</h4>
-            <a href="/admin/dashboard">数据大屏</a>
-            <a href="/admin/knowledge">知识库管理</a>
-            <a href="/admin/avatar">数字人配置</a>
-            <a href="/admin/report">游客报告</a>
+    <div class="sidebar">
+        <h4>后台管理</h4>
+        <a href="/admin/dashboard">数据大屏</a>
+        <a href="/admin/knowledge">知识库管理</a>
+        <a href="/admin/avatar">数字人配置</a>
+        <a href="/admin/report" class="active">游客报告</a>
+    </div>
+
+    <div class="content">
+        <div class="top-head">
+            <h2>游客感受度报告</h2>
+            <div class="time-filter" id="timeFilter">加载中...</div>
         </div>
 
-        <!-- 主内容区 -->
-        <div class="col-md-10 content">
-            <h2 class="mb-4">游客感受度报告</h2>
-
-            <!-- 报告摘要（安全写法，空数据不报错） -->
-            <div class="report-card">
-                <h5>报告摘要</h5>
-                <pre class="bg-light p-3 rounded" th:text="${report != null ? report : '暂无报告数据'}">暂无报告数据</pre>
+        <!-- 统计概览卡 -->
+        <div class="main-grid" style="margin-bottom:24px;">
+            <div class="panel-card">
+                <div class="card-header">
+                    <div>
+                        <div class="card-title">总对话次数</div>
+                        <div class="card-desc">AI 导游累计交互量</div>
+                    </div>
+                    <div class="icon-box" style="background:rgba(56,189,248,0.12);color:#38bdf8;">
+                        <i class="fa fa-comments"></i>
+                    </div>
+                </div>
+                <div class="big-number" th:text="${report['总对话数']} ?: '0'">0</div>
             </div>
 
-            <!-- 详细对话日志（加非空判断 + 无数据提示） -->
-            <div class="report-card">
-                <h5>详细对话日志</h5>
-                <div class="log-table">
-                    <table class="table table-striped table-sm">
+            <div class="panel-card">
+                <div class="card-header">
+                    <div>
+                        <div class="card-title">综合满意度</div>
+                        <div class="card-desc">积极评价占比</div>
+                    </div>
+                    <div class="icon-box" style="background:rgba(16,185,129,0.12);color:#10b981;">
+                        <i class="fa fa-smile-o"></i>
+                    </div>
+                </div>
+                <div class="big-number" style="color:#10b981;" th:text="${report['满意度']} ?: '0.00%'">0%</div>
+            </div>
+
+            <div class="panel-card">
+                <div class="card-header">
+                    <div>
+                        <div class="card-title">本周对话</div>
+                        <div class="card-desc">近7天AI交互总量</div>
+                    </div>
+                    <div class="icon-box" style="background:rgba(139,92,246,0.12);color:#8b5cf6;">
+                        <i class="fa fa-calendar"></i>
+                    </div>
+                </div>
+                <div class="big-number" style="color:#8b5cf6;" th:text="${report['本周对话']} ?: '0'">0</div>
+            </div>
+        </div>
+
+        <!-- 情感分析和热门问题 -->
+        <div class="main-grid" style="margin-bottom:24px;">
+            <div class="panel-card">
+                <div class="card-header">
+                    <div>
+                        <div class="card-title">情感分布</div>
+                        <div class="card-desc">游客对话情感倾向</div>
+                    </div>
+                    <div class="icon-box" style="background:rgba(245,158,11,0.12);color:#f59e0b;">
+                        <i class="fa fa-pie-chart"></i>
+                    </div>
+                </div>
+                <div class="chart-wrap" style="height:240px;">
+                    <canvas id="emotionPieChart"></canvas>
+                </div>
+                <div class="stat-row">
+                    <div class="stat-item">
+                        <div class="stat-value color-positive" id="positiveCount">0</div>
+                        <div class="stat-label">积极</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value color-normal" id="normalCount">0</div>
+                        <div class="stat-label">一般</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value color-negative" id="negativeCount">0</div>
+                        <div class="stat-label">消极</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel-card">
+                <div class="card-header">
+                    <div>
+                        <div class="card-title">高频咨询榜单</div>
+                        <div class="card-desc">游客最常咨询的问题 TOP 5</div>
+                    </div>
+                    <div class="icon-box" style="background:rgba(245,158,11,0.12);color:#f59e0b;">
+                        <i class="fa fa-question-circle"></i>
+                    </div>
+                </div>
+                <div id="hotQuestions">
+                    <div style="padding:16px;text-align:center;color:#6b7280;">加载中...</div>
+                </div>
+            </div>
+
+            <div class="panel-card">
+                <div class="card-header">
+                    <div>
+                        <div class="card-title">情感趋势（近7天）</div>
+                        <div class="card-desc">每天情感倾向变化</div>
+                    </div>
+                    <div class="icon-box" style="background:rgba(139,92,246,0.12);color:#8b5cf6;">
+                        <i class="fa fa-line-chart"></i>
+                    </div>
+                </div>
+                <div class="chart-wrap" style="height:240px;">
+                    <canvas id="trendChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- 详细日志 + 游客留言 tab -->
+        <div class="panel-card full-row">
+            <div class="card-header">
+                <div>
+                    <div class="card-title">详细数据</div>
+                    <div class="card-desc">对话日志和游客留言管理</div>
+                </div>
+            </div>
+
+            <div class="tab-bar">
+                <button class="tab-btn active" onclick="switchTab('qaTab', this)">AI 对话日志</button>
+                <button class="tab-btn" onclick="switchTab('msgTab', this)">游客留言管理</button>
+            </div>
+
+            <!-- AI 对话日志 -->
+            <div class="tab-content active" id="qaTab">
+                <div class="table-wrap">
+                    <table>
                         <thead>
-                        <tr>
-                            <th>时间</th>
-                            <th>游客问题</th>
-                            <th>AI回答</th>
-                            <th>情感标签</th>
-                        </tr>
+                            <tr>
+                                <th>时间</th>
+                                <th>游客问题</th>
+                                <th>AI 回答</th>
+                                <th>情感标签</th>
+                            </tr>
                         </thead>
                         <tbody>
-                        <tr th:if="${logList != null and not #lists.isEmpty(logList)}" th:each="log : ${logList}">
-                            <td th:text="${log.createTime}"></td>
-                            <td th:text="${log.userQuestion}"></td>
-                            <td th:text="${log.aiAnswer}"></td>
-                            <td th:text="${log.emotionTag}"></td>
-                        </tr>
-                        <tr th:if="${logList == null or #lists.isEmpty(logList)}">
-                            <td colspan="4" class="text-center">暂无对话日志</td>
-                        </tr>
+                            <tr th:each="log : ${logList}">
+                                <td style="white-space:nowrap;" th:text="${log.createTime}"></td>
+                                <td class="cell-max" th:text="${log.userQuestion}"></td>
+                                <td class="cell-max" th:text="${log.aiAnswer}"></td>
+                                <td>
+                                    <span class="tag"
+                                          th:classappend="${log.emotionTag == '积极'} ? 'tag-positive' : (${log.emotionTag == '消极'} ? 'tag-negative' : 'tag-normal')"
+                                          th:text="${log.emotionTag} ?: '一般'"></span>
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(logList)}">
+                                <td colspan="4" style="text-align:center;padding:40px;color:#6b7280;">暂无对话日志</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 游客留言管理 -->
+            <div class="tab-content" id="msgTab">
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>时间</th>
+                                <th>用户名</th>
+                                <th>手机</th>
+                                <th>留言内容</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="msg : ${messageList}">
+                                <td style="white-space:nowrap;" th:text="${msg.createTime}"></td>
+                                <td th:text="${msg.username}"></td>
+                                <td th:text="${msg.phone} ?: '-'"></td>
+                                <td class="cell-max" th:text="${msg.content}"></td>
+                                <td>
+                                    <a th:href="@{/admin/message/delete(id=${msg.id})}"
+                                       class="btn btn-danger btn-sm"
+                                       onclick="return confirm('确定要删除这条留言吗？\n删除后不可恢复。')">
+                                        <i class="fa fa-trash"></i> 删除
+                                    </a>
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(messageList)}">
+                                <td colspan="5" style="text-align:center;padding:40px;color:#6b7280;">暂无游客留言</td>
+                            </tr>
                         </tbody>
                     </table>
                 </div>
             </div>
         </div>
     </div>
-</div>
 
-<script src="https://cdn.jsdelivr.net/npm/jquery@3.6.0/dist/jquery.min.js"></script>
+    <script>
+        // 标签切换
+        function switchTab(tabId, btn) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            btn.classList.add('active');
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const today = new Date();
+            const dateStr = today.getFullYear() + '-' +
+                String(today.getMonth()+1).padStart(2,'0') + '-' +
+                String(today.getDate()).padStart(2,'0');
+            document.getElementById('timeFilter').textContent = '统计日期：' + dateStr;
+
+            // 情感分布饼图
+            fetch('/api/report/emotion-count')
+                .then(res => res.json())
+                .then(data => {
+                    const labels = data.map(item => item.tag);
+                    const values = data.map(item => item.num);
+
+                    // 更新数量显示
+                    labels.forEach((label, i) => {
+                        if (label === '积极') document.getElementById('positiveCount').textContent = values[i];
+                        if (label === '一般') document.getElementById('normalCount').textContent = values[i];
+                        if (label === '消极') document.getElementById('negativeCount').textContent = values[i];
+                    });
+
+                    const colors = {
+                        '积极': '#10b981',
+                        '一般': '#f59e0b',
+                        '消极': '#ef4444'
+                    };
+                    const bgColors = labels.map(l => colors[l] || '#6b7280');
+
+                    new Chart(document.getElementById('emotionPieChart').getContext('2d'), {
+                        type: 'doughnut',
+                        data: {
+                            labels: labels,
+                            datasets: [{
+                                data: values,
+                                backgroundColor: bgColors,
+                                borderWidth: 0
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                legend: {
+                                    position: 'bottom',
+                                    labels: { color: '#9ca3af', padding: 16, font: { size: 12 } }
+                                }
+                            }
+                        }
+                    });
+                })
+                .catch(err => {
+                    console.error('获取情感分布失败:', err);
+                    document.getElementById('emotionPieChart').parentElement.innerHTML =
+                        '<div style="text-align:center;padding:60px 0;color:#6b7280;">暂无情感数据</div>';
+                });
+
+            // 热门问题
+            fetch('/api/report/hot-questions')
+                .then(res => res.json())
+                .then(data => {
+                    const container = document.getElementById('hotQuestions');
+                    container.innerHTML = '';
+                    if (!data || data.length === 0) {
+                        container.innerHTML = '<div style="text-align:center;padding:30px;color:#6b7280;">暂无数据</div>';
+                        return;
+                    }
+                    const list = document.createElement('div');
+                    list.style.cssText = 'max-height:260px;overflow-y:auto;';
+                    data.slice(0, 5).forEach(function(item, index) {
+                        const div = document.createElement('div');
+                        div.style.cssText = 'display:flex;justify-content:space-between;padding:14px 0;border-bottom:1px solid #1f2937;font-size:13px;';
+                        if (index === data.length - 1) div.style.borderBottom = 'none';
+                        div.innerHTML = '<span style="color:#a3acbc;">' + (index+1) + '. ' + item.question + '</span>' +
+                            '<span style="color:#38bdf8;font-weight:500;">' + item.cnt + '次</span>';
+                        list.appendChild(div);
+                    });
+                    container.appendChild(list);
+                })
+                .catch(function() {
+                    document.getElementById('hotQuestions').innerHTML =
+                        '<div style="text-align:center;padding:30px;color:#6b7280;">暂无数据</div>';
+                });
+
+            // 情感趋势折线图（近7天）
+            fetch('/api/report/satisfaction-trend')
+                .then(res => res.json())
+                .then(data => {
+                    if (!data || data.length === 0) {
+                        document.getElementById('trendChart').parentElement.innerHTML =
+                            '<div style="text-align:center;padding:60px 0;color:#6b7280;">暂无趋势数据</div>';
+                        return;
+                    }
+                    const labels = data.map(item => item.date);
+                    const positive = data.map(item => item.positive || 0);
+                    const normal = data.map(item => item.normal || 0);
+                    const negative = data.map(item => item.negative || 0);
+
+                    new Chart(document.getElementById('trendChart').getContext('2d'), {
+                        type: 'line',
+                        data: {
+                            labels: labels,
+                            datasets: [
+                                { label: '积极', data: positive, borderColor: '#10b981', backgroundColor: 'rgba(16,185,129,0.1)', fill: true, tension: 0.4, pointRadius: 4 },
+                                { label: '一般', data: normal, borderColor: '#f59e0b', backgroundColor: 'rgba(245,158,11,0.1)', fill: true, tension: 0.4, pointRadius: 4 },
+                                { label: '消极', data: negative, borderColor: '#ef4444', backgroundColor: 'rgba(239,68,68,0.1)', fill: true, tension: 0.4, pointRadius: 4 }
+                            ]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            interaction: { intersect: false, mode: 'index' },
+                            scales: {
+                                x: { grid: { color: 'rgba(75,85,99,0.12)' }, ticks: { color: '#9ca3af' } },
+                                y: { grid: { color: 'rgba(75,85,99,0.12)' }, ticks: { color: '#9ca3af' }, beginAtZero: true }
+                            },
+                            plugins: {
+                                legend: {
+                                    position: 'bottom',
+                                    labels: { color: '#9ca3af', padding: 16, font: { size: 12 } }
+                                },
+                                tooltip: {
+                                    backgroundColor: 'rgba(17,24,39,0.95)',
+                                    titleColor: '#fff', bodyColor: '#d1d5db',
+                                    padding: 12, cornerRadius: 6
+                                }
+                            }
+                        }
+                    });
+                })
+                .catch(function() {
+                    document.getElementById('trendChart').parentElement.innerHTML =
+                        '<div style="text-align:center;padding:60px 0;color:#6b7280;">暂无趋势数据</div>';
+                });
+        });
+    </script>
 </body>
 </html>

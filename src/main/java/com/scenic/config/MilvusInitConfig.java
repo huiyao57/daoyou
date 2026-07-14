@@ -43,7 +43,7 @@ public class MilvusInitConfig {
                     ConnectParam.newBuilder()
                             .withHost(host)
                             .withPort(port)
-                            .withConnectTimeout(5, TimeUnit.SECONDS)
+                            .withConnectTimeout(15, TimeUnit.SECONDS)
                             .build()
             );
 
@@ -59,38 +59,58 @@ public class MilvusInitConfig {
                 return;
             }
 
-            if (!response.getData()) {
-                log.info("📦 正在创建 Milvus 集合: {}", collectionName);
+            if (response.getData()) {
+                log.warn("⚠️ 检测到旧集合 [{}]，正在删除并重建（维度从 1024 改为 768）...", collectionName);
+                try {
+                    client.dropCollection(
+                            io.milvus.param.collection.DropCollectionParam.newBuilder()
+                                    .withCollectionName(collectionName)
+                                    .build()
+                    );
+                    log.info("✅ 旧集合已删除");
+                } catch (Exception e) {
+                    log.error("删除旧集合失败: {}", e.getMessage());
+                    return;
+                }
+            }
+
+            log.info("📦 正在创建 Milvus 集合: {}", collectionName);
                 
-                FieldType idField = FieldType.newBuilder()
+            FieldType idField = FieldType.newBuilder()
                         .withName("id")
                         .withDataType(DataType.Int64)
                         .withPrimaryKey(true)
                         .withAutoID(true)
                         .build();
 
-                FieldType textField = FieldType.newBuilder()
+            FieldType textField = FieldType.newBuilder()
                         .withName("text")
                         .withDataType(DataType.VarChar)
                         .withMaxLength(65535)
                         .build();
 
-                FieldType vectorField = FieldType.newBuilder()
+            FieldType vectorField = FieldType.newBuilder()
                         .withName("vector")
                         .withDataType(DataType.FloatVector)
-                        .withDimension(1024)
+                        .withDimension(768)
                         .build();
 
-                client.createCollection(
+            FieldType knowledgeIdField = FieldType.newBuilder()
+                        .withName("knowledge_id")
+                        .withDataType(DataType.Int64)
+                        .build();
+
+            client.createCollection(
                         CreateCollectionParam.newBuilder()
                                 .withCollectionName(collectionName)
                                 .addFieldType(idField)
                                 .addFieldType(textField)
                                 .addFieldType(vectorField)
+                                .addFieldType(knowledgeIdField)
                                 .build()
                 );
 
-                client.createIndex(
+            client.createIndex(
                         CreateIndexParam.newBuilder()
                                 .withCollectionName(collectionName)
                                 .withFieldName("vector")
@@ -100,11 +120,7 @@ public class MilvusInitConfig {
                                 .build()
                 );
 
-                log.info("✅ Milvus 集合 [{}] 创建成功！", collectionName);
-            } else {
-                log.info("️ Milvus 集合 [{}] 已存在，跳过创建。", collectionName);
-            }
-            
+            log.info("✅ Milvus 集合 [{}] 创建成功！", collectionName);
         } catch (Exception e) {
             log.warn("⚠️ Milvus 初始化失败: {}。应用将继续启动，但向量检索功能不可用。", e.getMessage());
             log.debug("Milvus 详细错误信息", e);

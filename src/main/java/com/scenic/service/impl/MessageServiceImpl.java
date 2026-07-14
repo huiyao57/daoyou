@@ -22,4 +22,9 @@ public class MessageServiceImpl implements MessageService {
     public boolean add(Message message) {
         return messageMapper.add(message) > 0;
     }
+
+    @Override
+    public void delete(Integer id) {
+        messageMapper.deleteById(id);
+    }
 }

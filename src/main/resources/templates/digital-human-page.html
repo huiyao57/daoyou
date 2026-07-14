@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>灵山数字导游 · AI智能交互</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1e3c4f 0%, #2c4b5e 50%, #1e3c4f 100%);
+            font-family: 'Microsoft YaHei', sans-serif;
+            overflow: hidden;
+            height: 100vh;
+        }
+
+        .main-container {
+            display: flex;
+            height: 100vh;
+            position: relative;
+        }
+
+        .left-section {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            padding-bottom: 20px;
+        }
+
+        .right-section {
+            width: 450px;
+            background: rgba(255, 255, 255, 0.98);
+            box-shadow: -10px 0 30px rgba(0, 0, 0, 0.2);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1e3c4f 0%, #2c4b5e 100%);
+            color: white;
+            padding: 20px 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            font-size: 22px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .header .back-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .header .back-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .messages-container {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background: #f8f9fa;
+        }
+
+        .message {
+            margin-bottom: 20px;
+            animation: fadeInUp 0.3s ease;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message.user {
+            text-align: right;
+        }
+
+        .message.ai {
+            text-align: left;
+        }
+
+        .message-bubble {
+            display: inline-block;
+            max-width: 85%;
+            padding: 12px 18px;
+            border-radius: 18px;
+            line-height: 1.6;
+            font-size: 15px;
+        }
+
+        .message.user .message-bubble {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 18px 18px 0 18px;
+        }
+
+        .message.ai .message-bubble {
+            background: white;
+            color: #2c3e4e;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            border-radius: 18px 18px 18px 0;
+        }
+
+        .input-area {
+            padding: 20px;
+            background: white;
+            border-top: 1px solid #eee;
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .voice-btn {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);
+            border: none;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .voice-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(238, 90, 111, 0.4);
+        }
+
+        .voice-btn.listening {
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.1);
+            }
+        }
+
+        .text-input {
+            flex: 1;
+            padding: 12px 20px;
+            border: 2px solid #e0e6ea;
+            border-radius: 25px;
+            font-size: 15px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        .text-input:focus {
+            border-color: #1e3c4f;
+        }
+
+        .send-btn {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #1e3c4f 0%, #2c4b5e 100%);
+            border: none;
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .send-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(30, 60, 79, 0.4);
+        }
+
+        .welcome-message {
+            text-align: center;
+            padding: 40px 20px;
+            color: #5a6e7c;
+        }
+
+        .welcome-message h2 {
+            font-size: 24px;
+            margin-bottom: 10px;
+            color: #1e3c4f;
+        }
+
+        .welcome-message p {
+            font-size: 15px;
+            line-height: 1.8;
+        }
+
+        .loading {
+            display: inline-flex;
+            gap: 5px;
+            padding: 12px 18px;
+        }
+
+        .loading span {
+            width: 8px;
+            height: 8px;
+            background: #1e3c4f;
+            border-radius: 50%;
+            animation: loading 1.4s infinite;
+        }
+
+        .loading span:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .loading span:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes loading {
+            0%, 80%, 100% {
+                transform: scale(0);
+            }
+            40% {
+                transform: scale(1);
+            }
+        }
+
+        .status-indicator {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(255, 107, 107, 0.9);
+            color: white;
+            padding: 10px 25px;
+            border-radius: 25px;
+            font-size: 14px;
+            z-index: 1000;
+            display: none;
+            animation: slideDown 0.3s ease;
+        }
+
+        @keyframes slideDown {
+            from {
+                top: -50px;
+            }
+            to {
+                top: 20px;
+            }
+        }
+
+        #digital-human-canvas {
+            max-width: 100%;
+            height: auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="status-indicator" id="statusIndicator">
+        🔴 正在聆听...
+    </div>
+
+    <div class="main-container">
+        <div class="left-section">
+            <canvas id="digital-human-canvas"></canvas>
+        </div>
+
+        <div class="right-section">
+            <div class="header">
+                <h1>🏛️ 灵山智能导游</h1>
+                <button class="back-btn" onclick="window.location.href='/'">返回首页</button>
+            </div>
+
+            <div class="messages-container" id="messagesContainer">
+                <div class="welcome-message">
+                    <h2>👋 您好！我是灵山数字导游</h2>
+                    <p>您可以直接输入文字提问，<br>或点击麦克风按钮语音交流</p>
+                </div>
+            </div>
+
+            <div class="input-area">
+                <button class="voice-btn" id="voiceBtn" title="语音输入"></button>
+                <input type="text" class="text-input" id="textInput" placeholder="请输入您的问题..." />
+                <button class="send-btn" id="sendBtn" title="发送">➤</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="/digital-human/js/pixi.min.js"></script>
+    <script src="/digital-human/js/live2d.min.js"></script>
+    <script src="/digital-human/js/live2dcubismcore.min.js"></script>
+    <script src="/digital-human/js/cubism4.min.js"></script>
+    <script src="/digital-human/js/live2d-manager.js"></script>
+    <script src="/digital-human/js/voice-interaction.js"></script>
+
+    <script>
+        let messagesContainer;
+        let textInput;
+        let sendBtn;
+        let voiceBtn;
+        let statusIndicator;
+        let isListening = false;
+        let isSpeaking = false;
+        let isProcessing = false;
+
+        window.onload = function() {
+            messagesContainer = document.getElementById('messagesContainer');
+            textInput = document.getElementById('textInput');
+            sendBtn = document.getElementById('sendBtn');
+            voiceBtn = document.getElementById('voiceBtn');
+            statusIndicator = document.getElementById('statusIndicator');
+
+            if (!messagesContainer) {
+                console.error('messagesContainer not found');
+                return;
+            }
+
+            addMessage('ai', '您好！我是灵山胜境智能导游，您可以文字输入或点击麦克风语音提问哦~');
+
+            // 绑定事件
+            sendBtn.onclick = sendTextMessage;
+            textInput.onkeypress = function(e) {
+                if (e.key === 'Enter') sendTextMessage();
+            };
+            voiceBtn.onclick = toggleVoiceInput;
+        };
+
+        function addMessage(sender, text) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${sender}`;
+            messageDiv.textContent = text;
+            messagesContainer.appendChild(messageDiv);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        function showLoading() {
+            const loadingDiv = document.createElement('div');
+            loadingDiv.className = 'message ai';
+            loadingDiv.id = 'loadingMessage';
+
+            const loading = document.createElement('div');
+            loading.className = 'loading';
+            loading.innerHTML = '<span></span><span></span><span></span>';
+
+            loadingDiv.appendChild(loading);
+            messagesContainer.appendChild(loadingDiv);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        function hideLoading() {
+            const loading = document.getElementById('loadingMessage');
+            if (loading) loading.remove();
+        }
+
+        async function sendTextMessage() {
+            // 防止重复提交
+            if (isProcessing) {
+                console.warn('⚠️ 正在处理中，忽略重复提交');
+                return;
+            }
+
+            const text = textInput.value.trim();
+            if (!text) return;
+
+            isProcessing = true;
+            textInput.disabled = true;
+            sendBtn.disabled = true;
+
+            addMessage('user', text);
+            textInput.value = '';
+
+            showLoading();
+
+            try {
+                const response = await fetch('/api/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ question: text })
+                });
+
+                hideLoading();
+
+                const data = await response.json();
+                const answer = data.answer || '抱歉，我暂时无法回答这个问题。';
+
+                addMessage('ai', answer);
+                speakWithLipSync(answer);
+
+            } catch (error) {
+                hideLoading();
+                addMessage('ai', '网络错误，请稍后重试。');
+                console.error('发送消息失败:', error);
+            } finally {
+                isProcessing = false;
+                textInput.disabled = false;
+                sendBtn.disabled = false;
+                textInput.focus();
+            }
+        }
+
+        let _voiceListLoaded = false;
+
+        /**
+         * =============================================================
+         *  前端全自动 TTS + 口型同步链路 (无需后端)
+         *
+         *  核心方案: Web Speech API (Edge-TTS 微软神经网络语音)
+         *
+         *    Edge 浏览器内置 "Microsoft Xiaoxiao Online (Natural)"
+         *    高质量中文神经语音, 免费、零成本、音色丰富。
+         *
+         *  口型同步: 基于字符的元音检测
+         *    onboundary 事件获得当前字符位置 → 检测元音/辅音
+         *    → 映射到 ParamMouthOpenY + ParamA/I/U/E/O (元音参数)
+         *
+         *  链路:
+         *    text → SpeechSynthesis.getVoices() 选最佳中文语音
+         *    → SpeechSynthesisUtterance 播放
+         *    → onboundary 逐字符驱动 Live2D 口型
+         *    → onend 闭合嘴巴
+         *
+         *  优势: 不需要后端, 不需要 API Key, 跨浏览器
+         *  在 Edge 中自动使用微软神经网络语音, 效果最佳
+         * =============================================================
+         */
+        async function speakWithLipSync(text) {
+            // 停止正在播放的语音
+            if (isSpeaking) {
+                speechSynthesis.cancel();
+                if (window.Live2DManager) {
+                    window.Live2DManager.setMouthOpen(false);
+                }
+            }
+
+            if (!('speechSynthesis' in window)) {
+                console.warn('浏览器不支持语音合成');
+                return;
+            }
+
+            // 确保语音列表已加载 (getVoices 在部分浏览器中是异步的)
+            if (!_voiceListLoaded) {
+                await new Promise((resolve) => {
+                    if (speechSynthesis.getVoices().length > 0) {
+                        _voiceListLoaded = true;
+                        resolve();
+                    } else {
+                        speechSynthesis.onvoiceschanged = () => {
+                            _voiceListLoaded = true;
+                            resolve();
+                        };
+                    }
+                });
+            }
+
+            // 选择最佳中文语音
+            const voices = speechSynthesis.getVoices();
+            let selectedVoice = null;
+
+            // 优先: Microsoft 神经网络语音 (Edge 浏览器内置, 效果最好)
+            selectedVoice = voices.find(v =>
+                v.lang.startsWith('zh') && v.name.toLowerCase().includes('xiaoxiao')
+            );
+            // 其次: 其他 Microsoft 中文语音
+            if (!selectedVoice) {
+                selectedVoice = voices.find(v =>
+                    v.lang.startsWith('zh') && v.name.toLowerCase().includes('microsoft')
+                );
+            }
+            // 最后: 任何中文语音
+            if (!selectedVoice) {
+                selectedVoice = voices.find(v => v.lang.startsWith('zh'));
+            }
+
+            console.log('🔊 语音合成: voice=' + (selectedVoice ? selectedVoice.name : '默认'),
+                '总语音数=' + voices.length);
+
+            speechSynthesis.cancel();
+
+            setTimeout(() => {
+                try {
+                    isSpeaking = true;
+                    const utterance = new SpeechSynthesisUtterance(text);
+                    utterance.lang = 'zh-CN';
+                    utterance.rate = 1.05;  // 略快于正常语速, 更自然
+                    utterance.pitch = 1;
+                    utterance.volume = 1;
+                    if (selectedVoice) utterance.voice = selectedVoice;
+
+                    utterance.onstart = () => {
+                        console.log('🔊 SpeechSynthesis 开始播放');
+                        if (window.Live2DManager) {
+                            window.Live2DManager.setMouthOpen(true);
+                        }
+                    };
+
+                    utterance.onboundary = (event) => {
+                        if (event.name === 'word' || event.name === 'sentence') {
+                            const char = text[event.charIndex] || '';
+                            const intensity = _calcCharIntensity(char);
+                            if (window.Live2DManager) {
+                                window.Live2DManager.updateMouthWithChar(char, intensity);
+                            }
+                        }
+                    };
+
+                    utterance.onend = () => {
+                        console.log('🔇 语音播放完成');
+                        isSpeaking = false;
+                        if (window.Live2DManager) {
+                            window.Live2DManager.setMouthOpen(false);
+                        }
+                    };
+
+                    utterance.onerror = (event) => {
+                        if (event.error !== 'interrupted') {
+                            console.error('SpeechSynthesis 错误:', event.error);
+                        }
+                        isSpeaking = false;
+                        if (window.Live2DManager) {
+                            window.Live2DManager.setMouthOpen(false);
+                        }
+                    };
+
+                    speechSynthesis.speak(utterance);
+                } catch (e) {
+                    console.error('SpeechSynthesis 失败:', e);
+                    isSpeaking = false;
+                    if (window.Live2DManager) {
+                        window.Live2DManager.setMouthOpen(false);
+                    }
+                }
+            }, 100);
+        }
+
+        /**
+         * 基于字符的嘴型强度估算
+         * 元音 → 张嘴大, 辅音 → 张嘴小, 其余 → 微张
+         */
+        function _calcCharIntensity(char) {
+            const vowels = ['a', 'e', 'i', 'o', 'u', 'ü', '啊', '哦', '呃', '咦', '呜',
+                           '阿', '爱', '安', '恩', '一', '五', '主', '出', '喔'];
+            const lowerChar = char.toLowerCase();
+            if (vowels.some(v => lowerChar.includes(v))) {
+                return 0.8 + Math.random() * 0.2;
+            }
+            const consonants = ['b', 'p', 'm', 'f', 'd', 't', 'n', 'l', 'g', 'k', 'h'];
+            if (consonants.some(c => lowerChar.includes(c))) {
+                return 0.3 + Math.random() * 0.3;
+            }
+            return 0.1 + Math.random() * 0.2;
+        }
+
+        function toggleVoiceInput() {
+            if (isListening) {
+                stopVoiceInput();
+            } else {
+                startVoiceInput();
+            }
+        }
+
+        function startVoiceInput() {
+            if (!('webkitSpeechRecognition' in window || 'SpeechRecognition' in window)) {
+                alert('您的浏览器不支持语音识别功能');
+                return;
+            }
+
+            if (isSpeaking) {
+                speechSynthesis.cancel();
+                isSpeaking = false;
+            }
+
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            const recognition = new SpeechRecognition();
+
+            recognition.lang = 'zh-CN';
+            recognition.continuous = false;
+            recognition.interimResults = false;
+
+            recognition.onstart = () => {
+                isListening = true;
+                voiceBtn.classList.add('listening');
+                statusIndicator.style.display = 'block';
+            };
+
+            recognition.onresult = (event) => {
+                const text = event.results[0][0].transcript;
+                if (text) {
+                    addMessage('user', text);
+                    showLoading();
+                    processAIResponse(text);
+                }
+            };
+
+            recognition.onerror = (event) => {
+                console.error('语音识别错误:', event.error);
+                stopVoiceInput();
+            };
+
+            recognition.onend = () => {
+                stopVoiceInput();
+            };
+
+            recognition.start();
+        }
+
+        function stopVoiceInput() {
+            isListening = false;
+            voiceBtn.classList.remove('listening');
+            statusIndicator.style.display = 'none';
+        }
+
+        async function processAIResponse(userQuestion) {
+            // 防止重复处理
+            if (isProcessing) {
+                console.warn('⚠️ 正在处理中，忽略重复调用');
+                return;
+            }
+
+            isProcessing = true;
+
+            try {
+                const response = await fetch('/api/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ question: userQuestion })
+                });
+
+                hideLoading();
+
+                const data = await response.json();
+                const answer = data.answer || '抱歉，我暂时无法回答这个问题。';
+
+                addMessage('ai', answer);
+                speakWithLipSync(answer);
+
+            } catch (error) {
+                hideLoading();
+                addMessage('ai', '网络错误，请稍后重试。');
+                console.error('获取AI回复失败:', error);
+            } finally {
+                isProcessing = false;
+            }
+        }
+
+        // ===== Live2D 数字人初始化 =====
+        (async function initLive2D() {
+            try {
+                const canvas = document.getElementById('digital-human-canvas');
+                if (!canvas) return;
+
+                await new Promise(resolve => setTimeout(resolve, 200));
+
+                const cw = canvas.parentElement.clientWidth;
+                const ch = canvas.parentElement.clientHeight;
+
+                const app = new PIXI.Application({
+                    view: canvas,
+                    width: cw,
+                    height: ch,
+                    transparent: true,
+                    backgroundAlpha: 0,
+                    autoStart: true,
+                    resolution: window.devicePixelRatio || 1
+                });
+
+                const modelUrl = '/digital-human/models/kei_vowels_pro/kei_vowels_pro.model3.json';
+                const model = await PIXI.live2d.Live2DModel.from(modelUrl, {
+                    autoHitTest: false,
+                    autoFocus: true
+                });
+
+                app.stage.addChild(model);
+
+                const scale = ch * 0.0005;
+                model.scale.set(scale);
+                model.x = cw * 0.18;
+                model.y = ch * 0.42;
+
+                model.interactive = true;
+                model.buttonMode = true;
+
+                // 调试: 检查 model.speak 是否可用
+                console.log('🔍 model.speak 可用:', typeof model.speak === 'function');
+
+                // 输出模型属性结构 (帮助调试)
+                const internalKeys = Object.keys(model).filter(k =>
+                    k.toLowerCase().includes('model') || k.toLowerCase().includes('internal')
+                );
+                console.log('🔍 模型内部属性:', internalKeys);
+
+                if (window.Live2DManager) {
+                    window.Live2DManager.init(model);
+                    window.Live2DManager.randomBlink();
+                }
+
+                console.log('✅ 数字人初始化成功');
+            } catch (error) {
+                console.error('❌ 数字人初始化失败:', error);
+            }
+        })();
+    </script>
+</body>
+</html>

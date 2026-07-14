@@ -344,6 +344,7 @@
             <a th:href="@{/scenic}">景点介绍</a>
             <a th:href="@{/guide}">游览攻略</a>
             <a th:href="@{/message}">留言</a>
+            <a th:href="@{/digital-human-page}" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 8px 16px; border-radius: 20px; font-weight: 500; cursor: pointer;">🤖 AI导游</a>
         </div>
     </nav>
 
@@ -456,6 +457,9 @@
     // 页面加载完成后启动
     window.addEventListener('load', startAutoScroll);
 </script>
+
+<!-- 数字人悬浮组件 -->
+<script src="/digital-human/js/digital-human-widget.js"></script>
 
 </body>
 </html>

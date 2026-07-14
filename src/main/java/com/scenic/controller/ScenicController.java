@@ -1,34 +1,29 @@
 package com.scenic.controller;
 
+import com.scenic.entity.GuideInfo;
 import com.scenic.entity.Message;
-import com.scenic.entity.ScenicSpot;
 import com.scenic.service.GuideInfoService;
 import com.scenic.service.MessageService;
-import com.scenic.service.ScenicSpotService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.*;
-import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
-import java.io.IOException;
-import java.util.ArrayList;
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Controller
+@RequestMapping("/")
 public class ScenicController {
-
-    // ==========================================
-    // 服务注入
-    // ==========================================
-    @Autowired
-    private ScenicSpotService scenicSpotService;
-
-    @Autowired
-    private MessageService messageService;
 
     @Autowired
     private GuideInfoService guideInfoService;
+
+    @Autowired
+    private MessageService messageService;
 
     @GetMapping("/")
     public String index() {
@@ -40,44 +35,38 @@ public class ScenicController {
         return "culture";
     }
 
+    @GetMapping("/scenic")
+    public String scenic() {
+        return "scenic";
+    }
+
     @GetMapping("/guide")
     public String guide(Model model) {
-        model.addAttribute("guideList", guideInfoService.getAll());
+        List<GuideInfo> guideList = guideInfoService.getAll();
+        model.addAttribute("guideList", guideList);
         return "guide";
     }
 
     @GetMapping("/message")
     public String message(Model model) {
-        model.addAttribute("messageList", messageService.getAll());
+        List<Message> messageList = messageService.getAll();
+        model.addAttribute("messageList", messageList);
         return "message";
     }
 
     @PostMapping("/message/submit")
-    public String submitMessage(Message message) {
+    public String submitMessage(@RequestParam String username,
+                                @RequestParam(required = false) String phone,
+                                @RequestParam String content) {
+        Message message = new Message();
+        message.setUsername(username);
+        message.setPhone(phone);
+        message.setContent(content);
+        message.setCreateTime(LocalDateTime.now());
+        
         messageService.add(message);
+        
         return "redirect:/message";
     }
-
-    @GetMapping("/scenic")
-    public String getScenicList(Model model) {
-        List<ScenicSpot> list = scenicSpotService.listAll();
-        List<List<ScenicSpot>> groupList = new ArrayList<>();
-        for (int i = 0; i < list.size(); i += 4) {
-            int end = Math.min(i + 4, list.size());
-            groupList.add(list.subList(i, end));
-        }
-        model.addAttribute("spotListList", groupList);
-        return "scenic";
-    }
-
-    @GetMapping("/scenic/detail/{spotId}")
-    public String getScenicDetail(@PathVariable String spotId, Model model) {
-        ScenicSpot spot = scenicSpotService.getById(spotId);
-        model.addAttribute("spot", spot);
-        return "scenic_detail";
-    }
-
-
-
 
 }

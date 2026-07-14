@@ -4,175 +4,220 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>知识库管理 - 灵山胜境数字人</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css">
     <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', system-ui, sans-serif; }
+        body { background: #0f141f; color: #e5e7eb; padding: 28px 36px; }
         .sidebar {
-            height: 100vh;
-            background-color: #343a40;
-            color: white;
-            padding-top: 20px;
+            position: fixed; left: 0; top: 0; width: 220px; height: 100vh;
+            background-color: #1a2130; color: white; padding-top: 30px;
+            z-index: 1000; border-right: 1px solid #272f40;
         }
+        .sidebar h4 { text-align: center; margin-bottom: 35px; font-size: 18px; font-weight: 600; color: #f9fafb; }
         .sidebar a {
-            color: white;
-            text-decoration: none;
-            display: block;
-            padding: 10px 20px;
+            color: #9ca3af; text-decoration: none; display: block;
+            padding: 14px 24px; transition: all 0.3s ease; font-size: 14px;
         }
-        .sidebar a:hover {
-            background-color: #495057;
+        .sidebar a:hover, .sidebar a.active { background-color: #21293b; color: #38bdf8; border-left: 3px solid #38bdf8; }
+        .content { margin-left: 220px; padding: 28px 36px; }
+        .top-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
+        .top-head h2 { font-size: 26px; font-weight: 600; color: #f9fafb; }
+        .panel-card {
+            background: #161d2c; border-radius: 14px; padding: 26px;
+            border: 1px solid #21293b; box-shadow: 0 4px 18px rgba(0,0,0,0.18);
         }
-        .content {
-            padding: 20px;
+        .btn {
+            padding: 10px 20px; border-radius: 8px; border: none; cursor: pointer;
+            font-size: 14px; font-weight: 500; transition: all 0.3s;
         }
-        .btn-add {
-            float: right;
+        .btn:hover { transform: translateY(-1px); }
+        .btn-primary { background: #2563eb; color: white; }
+        .btn-primary:hover { background: #3b82f6; }
+        .btn-success { background: #16a34a; color: white; }
+        .btn-success:hover { background: #22c55e; }
+        .btn-danger { background: #dc2626; color: white; }
+        .btn-danger:hover { background: #ef4444; }
+        .btn-warning { background: #d97706; color: white; }
+        .btn-warning:hover { background: #f59e0b; }
+        .btn-sm { padding: 6px 14px; font-size: 12px; }
+        table { width: 100%; border-collapse: collapse; }
+        th { text-align: left; padding: 14px 12px; color: #9ca3af; font-size: 13px; border-bottom: 1px solid #272f40; }
+        td { padding: 14px 12px; font-size: 13px; color: #d1d5db; border-bottom: 1px solid #1f2937; }
+        tr:hover td { background: rgba(56,189,248,0.04); }
+        .badge {
+            display: inline-block; padding: 3px 10px; border-radius: 10px;
+            font-size: 11px; font-weight: 500;
+        }
+        .badge-file { background: rgba(16,185,129,0.15); color: #10b981; }
+        .badge-faq { background: rgba(56,189,248,0.15); color: #38bdf8; }
+        .alert-success {
+            background: rgba(16,185,129,0.1); border: 1px solid rgba(16,185,129,0.2);
+            color: #10b981; padding: 14px 20px; border-radius: 10px; margin-bottom: 20px; font-size: 14px;
+        }
+        .alert-danger {
+            background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.2);
+            color: #ef4444; padding: 14px 20px; border-radius: 10px; margin-bottom: 20px; font-size: 14px;
+        }
+        .modal-overlay {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.6); z-index: 2000; justify-content: center; align-items: center;
+        }
+        .modal-overlay.show { display: flex; }
+        .modal-box {
+            background: #1a2130; border-radius: 16px; padding: 30px; width: 520px;
+            border: 1px solid #272f40; box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+        }
+        .modal-box h5 { font-size: 18px; color: #f9fafb; margin-bottom: 20px; }
+        .modal-box label { display: block; font-size: 13px; color: #9ca3af; margin-bottom: 6px; }
+        .modal-box input, .modal-box textarea, .modal-box select {
+            width: 100%; padding: 10px 14px; border-radius: 8px;
+            background: #0f141f; border: 1px solid #272f40; color: #e5e7eb;
+            font-size: 14px; outline: none; margin-bottom: 16px;
+        }
+        .modal-box input:focus, .modal-box textarea:focus { border-color: #38bdf8; }
+        .modal-actions { display: flex; justify-content: flex-end; gap: 12px; margin-top: 8px; }
+        .btn-close-modal { background: #272f40; color: #9ca3af; }
+        .btn-close-modal:hover { background: #374151; }
+        .actions-cell { white-space: nowrap; }
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: #1a2130; }
+        ::-webkit-scrollbar-thumb { background: #374151; border-radius: 2px; }
+        @media (max-width: 1200px) {
+            .content { margin-left: 0; padding: 20px; }
+            .sidebar { width: 100%; height: auto; position: relative; }
         }
     </style>
 </head>
 <body>
-<div class="container-fluid">
-    <div class="row">
-        <!-- 侧边栏 -->
-        <div class="col-md-2 sidebar">
-            <h4 class="text-center mb-4">后台管理</h4>
-            <a href="/admin/dashboard">数据大屏</a>
-            <a href="/admin/knowledge">知识库管理</a>
-            <a href="/admin/avatar">数字人配置</a>
-            <a href="/admin/report">游客报告</a>
+    <div class="sidebar">
+        <h4>后台管理</h4>
+        <a href="/admin/dashboard">数据大屏</a>
+        <a href="/admin/knowledge" class="active">知识库管理</a>
+        <a href="/admin/avatar">数字人配置</a>
+        <a href="/admin/report">游客报告</a>
+    </div>
+
+    <div class="content">
+        <div class="top-head">
+            <h2>知识库管理</h2>
+            <div>
+                <button class="btn btn-success" id="uploadBtn" style="margin-right:10px;"><i class="fa fa-upload"></i> 上传文件</button>
+                <button class="btn btn-primary" id="addBtn"><i class="fa fa-plus"></i> 手动添加</button>
+            </div>
         </div>
 
-        <!-- 主内容区 -->
-        <div class="col-md-10 content">
-            <div class="d-flex justify-content-between align-items-center mb-4">
-                <h2>知识库管理</h2>
-                <div>
-                    <button class="btn btn-success me-2" id="uploadBtn">上传文件</button>
-                    <button class="btn btn-primary" id="addBtn">手动添加</button>
-                </div>
-            </div>
+        <div th:if="${param.success}" class="alert-success"><i class="fa fa-check-circle"></i> 操作成功！</div>
+        <div th:if="${param.error}" class="alert-danger"><i class="fa fa-exclamation-circle"></i> 处理失败，请检查文件格式或联系管理员。</div>
 
-            <!-- 成功/错误提示 -->
-            <div th:if="${param.success}" class="alert alert-success">文件上传并处理成功！</div>
-            <div th:if="${param.error}" class="alert alert-danger">处理失败，请检查文件格式或联系管理员。</div>
-
-            <div class="card">
-                <div class="card-body">
-                    <table class="table table-striped">
-                        <thead>
-                        <tr>
-                            <th>ID</th>
-                            <th>问题</th>
-                            <th>答案</th>
-                            <th>创建时间</th>
-                            <th>操作</th>
-                        </tr>
-                        </thead>
-                        <tbody>
-                        <tr th:each="kb : ${list}">
-                            <td th:text="${kb.id}"></td>
-                            <td th:text="${kb.title}"></td>
-                            <td th:text="${kb.content}"></td>
-                            <td th:text="${kb.createTime}"></td>
-                            <td>
-                                <button class="btn btn-sm btn-warning edit-btn" data-id="${kb.id}" data-title="${kb.title}" data-content="${kb.content}">编辑</button>
-                                <a href="/admin/knowledge/delete?id=${kb.id}" class="btn btn-sm btn-danger" onclick="return confirm('确定要删除吗？')">删除</a>
-                            </td>
-                        </tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
+        <div class="panel-card">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>类型</th>
+                        <th>问题 / 文件名</th>
+                        <th>答案 / 内容摘要</th>
+                        <th>创建时间</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="kb : ${list}">
+                        <td th:text="${kb.id}"></td>
+                        <td>
+                            <span class="badge" th:classappend="${kb.type == 'FILE'} ? 'badge-file' : 'badge-faq'"
+                                  th:text="${kb.type == 'FILE'} ? '文件' : '问答'"></span>
+                        </td>
+                        <td th:text="${kb.title}"></td>
+                        <td style="max-width:300px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" th:text="${kb.content}"></td>
+                        <td th:text="${kb.createTime}"></td>
+                        <td class="actions-cell">
+                            <button class="btn btn-warning btn-sm edit-btn"
+                                    th:data-id="${kb.id}"
+                                    th:data-title="${kb.title}"
+                                    th:data-content="${kb.content}"
+                                    style="margin-right:6px;"><i class="fa fa-pencil"></i> 编辑</button>
+                            <a th:href="@{/admin/knowledge/delete(id=${kb.id})}"
+                               class="btn btn-danger btn-sm"
+                               onclick="return confirm('确定要删除这条知识吗？')"><i class="fa fa-trash"></i> 删除</a>
+                        </td>
+                    </tr>
+                    <tr th:if="${list == null or #lists.isEmpty(list)}">
+                        <td colspan="6" style="text-align:center;color:#6b7280;padding:40px;">暂无知识库数据，点击右上角按钮添加</td>
+                    </tr>
+                </tbody>
+            </table>
         </div>
     </div>
-</div>
 
-<!-- 添加/编辑弹窗 -->
-<div class="modal fade" id="knowledgeModal" tabindex="-1" aria-labelledby="modalLabel" aria-hidden="true">
-    <div class="modal-dialog">
-        <div class="modal-content">
+    <!-- 添加/编辑弹窗 -->
+    <div class="modal-overlay" id="knowledgeModal">
+        <div class="modal-box">
+            <h5 id="modalLabel">添加知识</h5>
             <form id="knowledgeForm" method="post" action="/admin/knowledge/save">
-                <div class="modal-header">
-                    <h5 class="modal-title" id="modalLabel">添加知识</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <div class="modal-body">
-                    <input type="hidden" name="id" id="id">
-
-                    <div class="mb-3">
-                        <label class="form-label">问题</label>
-                        <input type="text" name="title" id="question" class="form-control" required>
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label">答案</label>
-                        <textarea name="content" id="answer" class="form-control" rows="5" required></textarea>
-                    </div>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                <input type="hidden" name="id" id="id">
+                <label>问题</label>
+                <input type="text" name="title" id="question" required>
+                <label>答案</label>
+                <textarea name="content" id="answer" rows="5" required></textarea>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-close-modal" onclick="closeModal()">取消</button>
                     <button type="submit" class="btn btn-primary">保存</button>
                 </div>
             </form>
         </div>
     </div>
-</div>
 
-<!-- 文件上传弹窗 -->
-<div class="modal fade" id="uploadModal" tabindex="-1">
-    <div class="modal-dialog">
-        <div class="modal-content">
-            <form id="uploadForm" method="post" action="/admin/knowledge/upload" enctype="multipart/form-data">
-                <div class="modal-header">
-                    <h5 class="modal-title">上传知识文件</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+    <!-- 文件上传弹窗 -->
+    <div class="modal-overlay" id="uploadModal">
+        <div class="modal-box">
+            <h5>上传知识文件</h5>
+            <form method="post" action="/admin/knowledge/upload" enctype="multipart/form-data">
+                <label>选择文件（支持 .docx, .pdf, .txt）</label>
+                <input type="file" name="file" accept=".docx,.pdf,.txt" required>
+                <div style="color:#6b7280;font-size:12px;margin-bottom:16px;">
+                    文件将被自动解析、切割并存储到向量数据库，支持 RAG 检索。
                 </div>
-                <div class="modal-body">
-                    <div class="mb-3">
-                        <label class="form-label">选择文件（支持 .docx, .pdf, .txt）</label>
-                        <input type="file" name="file" class="form-control" accept=".docx,.pdf,.txt" required>
-                    </div>
-                    <div class="alert alert-info">
-                        <small>文件将被自动解析、切割并存储到向量数据库，支持 RAG 检索。</small>
-                    </div>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-close-modal" onclick="document.getElementById('uploadModal').classList.remove('show');">取消</button>
                     <button type="submit" class="btn btn-success">上传并处理</button>
                 </div>
             </form>
         </div>
     </div>
-</div>
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
-<script>
-    const modal = new bootstrap.Modal(document.getElementById('knowledgeModal'));
-    const uploadModal = new bootstrap.Modal(document.getElementById('uploadModal'));
-    const form = document.getElementById('knowledgeForm');
-    const modalLabel = document.getElementById('modalLabel');
+    <script>
+        // 弹窗控制
+        function openModal() { document.getElementById('knowledgeModal').classList.add('show'); }
+        function closeModal() { document.getElementById('knowledgeModal').classList.remove('show'); }
 
-    // 上传按钮
-    document.getElementById('uploadBtn').addEventListener('click', function () {
-        uploadModal.show();
-    });
-
-    // 添加按钮
-    document.getElementById('addBtn').addEventListener('click', function () {
-        modalLabel.textContent = '添加知识';
-        form.reset();
-        document.getElementById('id').value = '';
-        modal.show();
-    });
-
-    // 编辑按钮
-    document.querySelectorAll('.edit-btn').forEach(btn => {
-        btn.addEventListener('click', function () {
-            modalLabel.textContent = '编辑知识';
-            document.getElementById('id').value = this.dataset.id;
-            document.getElementById('question').value = this.dataset.title;
-            document.getElementById('answer').value = this.dataset.content;
-            modal.show();
+        document.getElementById('addBtn').addEventListener('click', function() {
+            document.getElementById('modalLabel').textContent = '添加知识';
+            document.getElementById('knowledgeForm').reset();
+            document.getElementById('id').value = '';
+            openModal();
         });
-    });
-</script>
+
+        document.getElementById('uploadBtn').addEventListener('click', function() {
+            document.getElementById('uploadModal').classList.add('show');
+        });
+
+        document.querySelectorAll('.edit-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.getElementById('modalLabel').textContent = '编辑知识';
+                document.getElementById('id').value = this.dataset.id;
+                document.getElementById('question').value = this.dataset.title;
+                document.getElementById('answer').value = this.dataset.content;
+                openModal();
+            });
+        });
+
+        // 点击遮罩关闭弹窗
+        document.querySelectorAll('.modal-overlay').forEach(el => {
+            el.addEventListener('click', function(e) {
+                if (e.target === this) this.classList.remove('show');
+            });
+        });
+    </script>
 </body>
 </html>

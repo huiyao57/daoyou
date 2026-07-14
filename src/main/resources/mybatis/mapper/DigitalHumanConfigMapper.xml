@@ -7,7 +7,7 @@
     </select>
     <insert id="saveOrUpdate">
         replace into digital_human_config
-        (id,avatar_url,clothing_style,voice_type,scene_style,is_active,update_time)
-        values(#{id},#{avatarUrl},#{clothingStyle},#{voiceType},#{sceneStyle},#{isActive},now())
+        (id,avatar_url,image_url,clothing_style,voice_type,scene_style,is_active,update_time)
+        values(#{id},#{avatarUrl},#{imageUrl},#{clothingStyle},#{voiceType},#{sceneStyle},#{isActive},now())
     </insert>
 </mapper>

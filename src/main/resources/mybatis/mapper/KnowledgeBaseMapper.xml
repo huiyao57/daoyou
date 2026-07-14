@@ -6,8 +6,8 @@
         select * from knowledge_base order by create_time desc
     </select>
     <insert id="insert" useGeneratedKeys="true" keyProperty="id">
-        insert into knowledge_base(type,title,content,spot_id)
-        values(#{type},#{title},#{content},#{spotId})
+        insert into knowledge_base(type,title,content,spot_id,create_time)
+        values(#{type},#{title},#{content},#{spotId},#{createTime})
     </insert>
     <update id="update">
         update knowledge_base set

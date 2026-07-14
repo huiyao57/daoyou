@@ -4,143 +4,224 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>数字人配置 - 灵山胜境数字人</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css">
     <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', system-ui, sans-serif; }
+        body { background: #0f141f; color: #e5e7eb; padding: 28px 36px; }
         .sidebar {
-            height: 100vh;
-            background-color: #343a40;
-            color: white;
-            padding-top: 20px;
+            position: fixed; left: 0; top: 0; width: 220px; height: 100vh;
+            background-color: #1a2130; color: white; padding-top: 30px;
+            z-index: 1000; border-right: 1px solid #272f40;
         }
+        .sidebar h4 { text-align: center; margin-bottom: 35px; font-size: 18px; font-weight: 600; color: #f9fafb; }
         .sidebar a {
-            color: white;
-            text-decoration: none;
-            display: block;
-            padding: 10px 20px;
+            color: #9ca3af; text-decoration: none; display: block;
+            padding: 14px 24px; transition: all 0.3s ease; font-size: 14px;
         }
-        .sidebar a:hover {
-            background-color: #495057;
+        .sidebar a:hover, .sidebar a.active { background-color: #21293b; color: #38bdf8; border-left: 3px solid #38bdf8; }
+        .content { margin-left: 220px; padding: 28px 36px; }
+        .top-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
+        .top-head h2 { font-size: 26px; font-weight: 600; color: #f9fafb; }
+        .panel-card {
+            background: #161d2c; border-radius: 14px; padding: 32px;
+            border: 1px solid #21293b; box-shadow: 0 4px 18px rgba(0,0,0,0.18);
         }
-        .content {
-            padding: 20px;
+        .btn {
+            padding: 10px 24px; border-radius: 8px; border: none; cursor: pointer;
+            font-size: 14px; font-weight: 500; transition: all 0.3s;
         }
-        .config-card {
-            background-color: white;
-            border-radius: 8px;
-            box-shadow: 0 0 10px rgba(0,0,0,0.1);
-            padding: 20px;
+        .btn:hover { transform: translateY(-1px); }
+        .btn-primary { background: #2563eb; color: white; }
+        .btn-primary:hover { background: #3b82f6; }
+        .btn-success { background: #16a34a; color: white; }
+        .btn-success:hover { background: #22c55e; }
+        label { display: block; font-size: 13px; color: #9ca3af; margin-bottom: 6px; font-weight: 500; }
+        select, input[type="text"] {
+            width: 100%; padding: 10px 14px; border-radius: 8px;
+            background: #0f141f; border: 1px solid #272f40; color: #e5e7eb;
+            font-size: 14px; outline: none;
         }
+        select:focus, input[type="text"]:focus { border-color: #38bdf8; }
+        .form-group { margin-bottom: 20px; }
+        .form-check { display: flex; align-items: center; gap: 10px; margin: 20px 0; }
+        .form-check input { width: 18px; height: 18px; cursor: pointer; }
+        .form-check label { margin-bottom: 0; cursor: pointer; }
+        .info-box {
+            background: rgba(56,189,248,0.06); border: 1px solid rgba(56,189,248,0.12);
+            border-radius: 10px; padding: 16px 20px; margin: 20px 0;
+        }
+        .info-box strong { color: #38bdf8; font-size: 14px; }
+        .info-box ul { list-style: none; margin-top: 10px; }
+        .info-box li { color: #9ca3af; font-size: 13px; padding: 4px 0; }
+        .info-box li:before { content: '💡 '; }
+        .info-box a { color: #38bdf8; }
+        .row { display: flex; gap: 30px; }
+        .col { flex: 1; }
         .avatar-preview {
-            width: 200px;
-            height: 200px;
-            border-radius: 50%;
-            background-color: #eee;
-            margin: 20px auto;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 24px;
+            width: 160px; height: 160px; border-radius: 50%;
+            background: #0f141f; border: 2px solid #272f40;
+            margin: 0 auto 20px auto; display: flex;
+            align-items: center; justify-content: center; font-size: 56px;
         }
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: #1a2130; }
+        ::-webkit-scrollbar-thumb { background: #374151; border-radius: 2px; }
     </style>
 </head>
 <body>
-<div class="container-fluid">
-    <div class="row">
-        <!-- 侧边栏 -->
-        <div class="col-md-2 sidebar">
-            <h4 class="text-center mb-4">后台管理</h4>
-            <a href="/admin/dashboard">数据大屏</a>
-            <a href="/admin/knowledge">知识库管理</a>
-            <a href="/admin/avatar">数字人配置</a>
-            <a href="/admin/report">游客报告</a>
+    <div class="sidebar">
+        <h4>后台管理</h4>
+        <a href="/admin/dashboard">数据大屏</a>
+        <a href="/admin/knowledge">知识库管理</a>
+        <a href="/admin/avatar" class="active">数字人配置</a>
+        <a href="/admin/report">游客报告</a>
+    </div>
+
+    <div class="content">
+        <div class="top-head">
+            <h2>数字人形象配置</h2>
         </div>
 
-        <!-- 主内容区 -->
-        <div class="col-md-10 content">
-            <h2 class="mb-4">数字人形象配置</h2>
-
-            <div class="config-card">
-                <form id="avatarForm">
-                    <input type="hidden" id="configId" name="id" th:value="${config?.id}">
-
-                    <div class="row">
-                        <div class="col-md-6">
-                            <div class="mb-3">
-                                <label class="form-label">形象选择</label>
-                                <select class="form-select" id="avatarUrl" name="avatarUrl" required>
-                                    <option value="avatar1" th:selected="${config?.avatarUrl == 'avatar1'}">形象一</option>
-                                    <option value="avatar2" th:selected="${config?.avatarUrl == 'avatar2'}">形象二</option>
-                                    <option value="avatar3" th:selected="${config?.avatarUrl == 'avatar3'}">形象三</option>
-                                </select>
-                            </div>
-
-                            <div class="mb-3">
-                                <label class="form-label">服装风格</label>
-                                <select class="form-select" id="clothingStyle" name="clothingStyle" required>
-                                    <option value="traditional" th:selected="${config?.clothingStyle == 'traditional'}">传统服饰</option>
-                                    <option value="modern" th:selected="${config?.clothingStyle == 'modern'}">现代服饰</option>
-                                    <option value="casual" th:selected="${config?.clothingStyle == 'casual'}">休闲风格</option>
-                                </select>
-                            </div>
+        <div class="panel-card">
+            <div class="avatar-preview">🤖</div>
+            <form id="avatarForm">
+                <input type="hidden" id="configId" name="id" th:value="${config?.id}">
+                <div class="row">
+                    <div class="col">
+                        <div class="form-group">
+                            <label>形象选择</label>
+                            <select id="avatarUrl" name="avatarUrl" required>
+                                <option value="kei_vowels_pro" th:selected="${config?.avatarUrl == 'kei_vowels_pro'}">Kei（标准版）</option>
+                                <option value="Hiyori" th:selected="${config?.avatarUrl == 'Hiyori'}">日和（温柔型）</option>
+                                <option value="March 7th" th:selected="${config?.avatarUrl == 'March 7th'}">三月七（活泼型）</option>
+                                <option value="pachan" th:selected="${config?.avatarUrl == 'pachan'}">帕酱（可爱型）</option>
+                            </select>
                         </div>
-
-                        <div class="col-md-6">
-                            <div class="mb-3">
-                                <label class="form-label">声音类型</label>
-                                <select class="form-select" id="voiceType" name="voiceType" required>
-                                    <option value="female" th:selected="${config?.voiceType == 'female'}">女性声音</option>
-                                    <option value="male" th:selected="${config?.voiceType == 'male'}">男性声音</option>
-                                    <option value="child" th:selected="${config?.voiceType == 'child'}">童声</option>
-                                </select>
-                            </div>
-
-                            <div class="mb-3">
-                                <label class="form-label">场景风格</label>
-                                <select class="form-select" id="sceneStyle" name="sceneStyle" required>
-                                    <option value="ancient" th:selected="${config?.sceneStyle == 'ancient'}">古风场景</option>
-                                    <option value="modern" th:selected="${config?.sceneStyle == 'modern'}">现代场景</option>
-                                    <option value="nature" th:selected="${config?.sceneStyle == 'nature'}">自然场景</option>
-                                </select>
-                            </div>
+                        <div class="form-group">
+                            <label>服装风格</label>
+                            <select id="clothingStyle" name="clothingStyle" required>
+                                <option value="traditional" th:selected="${config?.clothingStyle == 'traditional'}">传统服饰</option>
+                                <option value="modern" th:selected="${config?.clothingStyle == 'modern'}">现代服饰</option>
+                                <option value="casual" th:selected="${config?.clothingStyle == 'casual'}">休闲风格</option>
+                            </select>
                         </div>
                     </div>
-
-                    <div class="mb-3 form-check">
-                        <input type="checkbox" class="form-check-input" id="isActive" name="isActive" value="1" th:checked="${config?.isActive == 1}">
-                        <label class="form-check-label" for="isActive">设为当前使用配置</label>
+                    <div class="col">
+                        <div class="form-group">
+                            <label>声音类型</label>
+                            <select id="voiceType" name="voiceType" required>
+                                <option value="female" th:selected="${config?.voiceType == 'female'}">女性声音</option>
+                                <option value="male" th:selected="${config?.voiceType == 'male'}">男性声音</option>
+                                <option value="child" th:selected="${config?.voiceType == 'child'}">童声</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>场景风格</label>
+                            <select id="sceneStyle" name="sceneStyle" required>
+                                <option value="ancient" th:selected="${config?.sceneStyle == 'ancient'}">古风场景</option>
+                                <option value="modern" th:selected="${config?.sceneStyle == 'modern'}">现代场景</option>
+                                <option value="nature" th:selected="${config?.sceneStyle == 'nature'}">自然场景</option>
+                            </select>
+                        </div>
                     </div>
+                </div>
 
-                    <button type="button" class="btn btn-primary" onclick="saveConfig()">保存配置</button>
-                </form>
-            </div>
+                <!-- 形象图片上传 -->
+                <div class="panel-card" style="margin-top:20px;padding:20px;">
+                    <div style="font-size:15px;font-weight:500;color:#d1d5db;margin-bottom:16px;">形象图片</div>
+                    <div style="display:flex;gap:20px;align-items:center;">
+                        <div style="width:120px;height:150px;border-radius:10px;overflow:hidden;background:#0f141f;border:1px solid #272f40;flex-shrink:0;">
+                            <img id="previewImg"
+                                 th:src="${config?.imageUrl}"
+                                 style="width:100%;height:100%;object-fit:cover;"
+                                 onerror="this.style.display='none';this.parentElement.innerHTML='<div style=\"width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:40px;color:#6b7280;\">🖼</div>'">
+                        </div>
+                        <div style="flex:1;">
+                            <div style="font-size:13px;color:#9ca3af;margin-bottom:8px;">
+                                上传一张人像图片作为数字人形象（支持 PNG、JPG）
+                            </div>
+                            <input type="file" id="imageInput" accept="image/png,image/jpeg" style="display:none;">
+                            <button type="button" class="btn btn-primary" onclick="document.getElementById('imageInput').click()">
+                                <i class="fa fa-upload"></i> 选择图片
+                            </button>
+                            <span style="font-size:12px;color:#6b7280;margin-left:10px;" id="uploadStatus"></span>
+                            <input type="hidden" name="imageUrl" id="imageUrl" th:value="${config?.imageUrl}">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-check">
+                    <input type="checkbox" id="isActive" name="isActive" value="1" th:checked="${config?.isActive == 1}">
+                    <label for="isActive">设为当前使用配置</label>
+                </div>
+
+                <div class="info-box">
+                    <strong>提示</strong>
+                    <ul>
+                        <li>更改配置后，刷新数字人页面即可看到效果</li>
+                        <li>访问 <a href="/digital-human" target="_blank">/digital-human</a> 查看数字人</li>
+                    </ul>
+                </div>
+
+                <button type="button" class="btn btn-primary" onclick="saveConfig()"><i class="fa fa-save"></i> 保存配置</button>
+                <a href="/digital-human" target="_blank" class="btn btn-success" style="margin-left:10px;text-decoration:none;"><i class="fa fa-eye"></i> 预览数字人</a>
+            </form>
         </div>
     </div>
-</div>
 
-<script src="https://cdn.jsdelivr.net/npm/jquery@3.6.0/dist/jquery.min.js"></script>
-<script>
-    function saveConfig() {
-        let formData = new FormData($('#avatarForm')[0]);
-
-        $.ajax({
-            url: '/admin/avatar/save',
-            type: 'POST',
-            data: formData,
-            processData: false,
-            contentType: false,
-            success: function(res) {
-                if (res.code === 200) {
-                    alert('配置保存成功');
-                    location.reload();
-                } else {
-                    alert('保存失败: ' + res.msg);
+    <script src="https://cdn.jsdelivr.net/npm/jquery@3.6.0/dist/jquery.min.js"></script>
+    <script>
+        function saveConfig() {
+            let formData = new FormData($('#avatarForm')[0]);
+            $.ajax({
+                url: '/admin/avatar/save',
+                type: 'POST',
+                data: formData,
+                processData: false,
+                contentType: false,
+                success: function(res) {
+                    if (res.code === 200) {
+                        alert('配置保存成功');
+                        location.reload();
+                    } else {
+                        alert('保存失败: ' + res.msg);
+                    }
+                },
+                error: function() {
+                    alert('网络错误，请稍后重试');
                 }
-            },
-            error: function() {
-                alert('网络错误，请稍后重试');
-            }
+            });
+        }
+
+        // 图片上传
+        document.getElementById('imageInput').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            const formData = new FormData();
+            formData.append('file', file);
+            document.getElementById('uploadStatus').textContent = '上传中...';
+
+            $.ajax({
+                url: '/admin/avatar/upload-image',
+                type: 'POST',
+                data: formData,
+                processData: false,
+                contentType: false,
+                success: function(res) {
+                    if (res.code === 200 && res.imageUrl) {
+                        document.getElementById('imageUrl').value = res.imageUrl;
+                        document.getElementById('previewImg').src = res.imageUrl;
+                        document.getElementById('uploadStatus').textContent = '✅ 上传成功';
+                    } else {
+                        document.getElementById('uploadStatus').textContent = '❌ 上传失败: ' + (res.msg || '未知错误');
+                    }
+                },
+                error: function() {
+                    document.getElementById('uploadStatus').textContent = '❌ 网络错误';
+                }
+            });
         });
-    }
-</script>
+    </script>
 </body>
 </html>

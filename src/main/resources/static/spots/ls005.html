@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>九龙灌浴 - 灵山胜境</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=CormorantGaramond:wght@400;500;600&family=NotoSerifSC:wght@400;500;600&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+
+<!-- ✅ 正确路径：回两层到根目录的 js 文件夹 -->
+<script src="../../js/live2dcubismcore.min.js"></script>
+<script src="../../js/live2d.min.js"></script>
+<script src="../../js/pixi.min.js"></script>
+<script src="../../js/cubism4.min.js"></script>
+<script src="../../js/jquery-3.1.1.min.js"></script>
+<script src="../../js/axios.min.js"></script>
+
+<style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body { 
+        font-family:'Inter','Microsoft YaHei',sans-serif; 
+        background:#f8f9fa; 
+        color:#2c3e4f; 
+        line-height:1.8; 
+    }
+    a { 
+        text-decoration:none; 
+        color:#1e3c4f; 
+        font-weight:500;
+        transition:all 0.2s;
+    }
+    a:hover {
+        color:#7a9cac;
+    }
+    .main-nav {
+        display:flex;
+        justify-content:space-between;
+        align-items:center;
+        padding:1.5rem 3rem;
+        background:rgba(255,255,255,0.95);
+        backdrop-filter:blur(10px);
+        position:sticky;
+        top:0;
+        z-index:100;
+        border-bottom:1px solid rgba(0,0,0,0.03);
+    }
+    .logo {
+        font-family:'Cormorant Garamond','Noto Serif SC',serif;
+        font-size:2rem;
+        color:#1e3c4f;
+        font-weight:500;
+        letter-spacing:2px;
+    }
+    .nav-links {
+        display:flex;
+        gap:2.5rem;
+        align-items:center;
+    }
+    .nav-links a {
+        font-size:0.9rem;
+        font-weight:400;
+        letter-spacing:1px;
+        text-transform:uppercase;
+        transition:color 0.3s;
+    }
+    .nav-links a:hover {
+        color:#7a9cac;
+    }
+    .container { 
+        width:90%; 
+        max-width:900px; 
+        margin:0 auto; 
+        padding:40px 0; 
+    }
+    .back { 
+        margin-bottom:25px; 
+        display:inline-block; 
+        font-size:1rem;
+        opacity:0.8;
+    }
+    .spot-img { 
+        width:100%; 
+        height:420px; 
+        object-fit:cover; 
+        border-radius:8px; 
+        margin-bottom:30px; 
+        box-shadow:0 8px 25px rgba(0,0,0,0.08); 
+    }
+    .card { 
+        background:#fff; 
+        padding:50px; 
+        border-radius:8px; 
+        box-shadow:0 8px 25px rgba(0,0,0,0.06); 
+    }
+    .title { 
+        font-family:'Cormorant Garamond','Noto Serif SC',serif;
+        font-size:32px; 
+        color:#1e3c4f; 
+        margin-bottom:30px; 
+        border-left:5px solid #1e3c4f; 
+        padding-left:20px; 
+        font-weight:600;
+        letter-spacing:1px;
+    }
+    .row { 
+        margin-bottom:16px; 
+        font-size:16px; 
+        display:flex; 
+        align-items:flex-start; 
+    }
+    .label { 
+        width:160px; 
+        font-weight:600; 
+        color:#1e3c4f; 
+    }
+    .content { 
+        flex:1; 
+        line-height:1.9;
+    }
+    .fade-up {
+        opacity:0;
+        transform:translateY(40px) scale(0.96);
+        transition:opacity 0.8s cubic-bezier(0.16,1,0.3,1), transform 0.8s cubic-bezier(0.16,1,0.3,1);
+    }
+    .fade-up.active {
+        opacity:1;
+        transform:translateY(0) scale(1);
+    }
+    .footer {
+        background:#1e3c4f;
+        color:#e0e6ea;
+        padding:4rem 3rem 2rem;
+        margin-top:2rem;
+    }
+    .footer-content {
+        display:flex;
+        justify-content:space-between;
+        flex-wrap:wrap;
+        gap:2rem;
+        max-width:1200px;
+        margin:0 auto;
+        border-bottom:1px solid rgba(255,255,255,0.2);
+        padding-bottom:2rem;
+    }
+    .footer-content h3 {
+        font-family:'Cormorant Garamond',serif;
+        font-size:1.2rem;
+        margin-bottom:1rem;
+        color:#fff;
+        font-weight:400;
+    }
+    .copyright {
+        text-align:center;
+        margin-top:2rem;
+        font-size:12px;
+        opacity:0.8;
+    }
+
+    /* 数字人样式不动 */
+    #live2d-container {
+        position:fixed;
+        bottom:20px;
+        left:20px;
+        width:280px;
+        height:400px;
+        z-index:9999;
+        pointer-events:auto;
+    }
+</style>
+</head>
+<body>
+
+<div id="live2d-container"></div>
+
+<!-- ✅ 导航全部正确 -->
+<nav class="main-nav">
+    <div class="logo">灵山胜境</div>
+    <div class="nav-links">
+        <a href="../../index.html">首页</a>
+        <a href="../../culture.html">灵山文化</a>
+        <a href="../../scenic.html">景点介绍</a>
+        <a href="../../guide.html">游览攻略</a>
+        <a href="../../message.html">留言</a>
+    </div>
+</nav>
+
+<div class="container fade-up">
+    <a href="../../scenic.html" class="back">← 返回景点列表</a>
+    <img src="../../images/eb073d9c38b86d31d1851226f4083d91~tplv-be4g95zd3a-image.jpeg" class="spot-img" alt="九龙灌浴">
+    
+    <div class="card">
+        <div class="title">九龙灌浴</div>
+        <div class="row"><div class="label">景区名称：</div><div class="content">灵山胜境</div></div>
+        <div class="row"><div class="label">景点ID：</div><div class="content">LS-006</div></div>
+        <div class="row"><div class="label">景点名称：</div><div class="content">九龙灌浴</div></div>
+        <div class="row"><div class="label">具体位置：</div><div class="content">菩提大道尽头</div></div>
+        <div class="row"><div class="label">建筑/景观参数：</div><div class="content">总高27.2米，青铜太子佛</div></div>
+        <div class="row"><div class="label">核心功能：</div><div class="content">动态景观、祈福圣水</div></div>
+        <div class="row"><div class="label">文化内涵：</div><div class="content">佛陀诞生，九龙灌顶</div></div>
+        <div class="row"><div class="label">详细介绍：</div><div class="content">九龙灌浴是灵山标志性动态景观，总高27.2米，太子佛鎏金造型。莲花开启、太子佛升起、九龙喷水沐浴，再现佛陀诞生场景。表演定时开放，游客可接“圣水”祈福，场面震撼，是景区最受欢迎的景观之一。</div></div>
+        <div class="row"><div class="label">游玩亮点：</div><div class="content">动态表演、可接圣水、视觉震撼</div></div>
+        <div class="row"><div class="label">演艺/开放信息：</div><div class="content">定时表演，全天开放</div></div>
+    </div>
+</div>
+
+<footer class="footer">
+<div class="footer-content">
+<div>
+<h3>灵山胜境</h3>
+<p>地址：江苏省无锡市滨湖区马山镇</p>
+<p>电话：0510-85680366</p>
+</div>
+<div>
+<h3>关注我们</h3>
+<p>微信：灵山胜境</p>
+<p>微博：灵山胜境官方</p>
+</div>
+</div>
+<div class="copyright">© 2026 灵山胜境旅游网</div>
+</footer>
+
+<script>
+const fadeEls = document.querySelectorAll('.fade-up');
+function checkFade(){
+    fadeEls.forEach(el=>{
+        const rect = el.getBoundingClientRect();
+        if(rect.top < window.innerHeight - 80){
+            el.classList.add('active');
+        }
+    })
+}
+window.addEventListener('scroll', checkFade);
+window.addEventListener('load', checkFade);
+</script>
+
+<!-- ✅ 正确路径 -->
+<script src="../../live2d-character.js"></script>
+<script src="../../chat.js"></script>
+
+</body>
+</html>

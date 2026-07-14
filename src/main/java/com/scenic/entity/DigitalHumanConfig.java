@@ -6,6 +6,7 @@ import java.time.LocalDateTime;
 public class DigitalHumanConfig {
     private Integer id;
     private String avatarUrl;
+    private String imageUrl;
     private String clothingStyle;
     private String voiceType;
     private String sceneStyle;

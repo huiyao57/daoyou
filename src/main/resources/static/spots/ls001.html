@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>灵山大照壁 - 灵山胜境</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Noto+Serif+SC:wght@400;500;600&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+
+<!-- ========== 【新增1】子目录数字人依赖JS（路径带 ../ ） ========== -->
+<script src="../js/live2dcubismcore.min.js"></script>
+<script src="../js/live2d.min.js"></script>
+<script src="../js/pixi.min.js"></script>
+<script src="../js/cubism4.min.js"></script>
+<script src="../js/jquery-3.1.1.min.js"></script>
+<script src="../js/axios.min.js"></script>
+
+<style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body { 
+        font-family:'Inter', 'Microsoft YaHei', sans-serif; 
+        background:#f8f9fa; 
+        color:#2c3e4f; 
+        line-height:1.8; 
+    }
+    a { 
+        text-decoration:none; 
+        color:#1e3c4f; 
+        font-weight:500;
+        transition: all 0.2s;
+    }
+    a:hover {
+        color:#7a9cac;
+    }
+
+    /* 全站统一导航 */
+    .main-nav {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 1.5rem 3rem;
+        background: rgba(255,255,255,0.95);
+        backdrop-filter: blur(10px);
+        position: sticky;
+        top:0;
+        z-index:100;
+        border-bottom:1px solid rgba(0,0,0,0.03);
+    }
+    .logo {
+        font-family: 'Cormorant Garamond', 'Noto Serif SC', serif;
+        font-size:2rem;
+        color:#1e3c4f;
+        font-weight:500;
+        letter-spacing:2px;
+    }
+    .nav-links {
+        display:flex;
+        gap:2.5rem;
+        align-items:center;
+    }
+    .nav-links a {
+        font-size:0.9rem;
+        font-weight:400;
+        letter-spacing:1px;
+        text-transform: uppercase;
+        transition:color 0.3s;
+    }
+    .nav-links a:hover {
+        color:#7a9cac;
+    }
+
+    .container { 
+        width:90%; 
+        max-width:900px; 
+        margin:0 auto; 
+        padding:40px 0; 
+    }
+    .back { 
+        margin-bottom:25px; 
+        display:inline-block; 
+        font-size:1rem;
+        opacity:0.8;
+    }
+    .spot-img { 
+        width:100%; 
+        height:420px; 
+        object-fit:cover; 
+        border-radius:8px; 
+        margin-bottom:30px; 
+        box-shadow:0 8px 25px rgba(0,0,0,0.08); 
+    }
+    .card { 
+        background:#fff; 
+        padding:50px; 
+        border-radius:8px; 
+        box-shadow:0 8px 25px rgba(0,0,0,0.06); 
+    }
+    .title { 
+        font-family: 'Cormorant Garamond', 'Noto Serif SC', serif;
+        font-size:32px; 
+        color:#1e3c4f; 
+        margin-bottom:30px; 
+        border-left:5px solid #1e3c4f; 
+        padding-left:20px; 
+        font-weight:600;
+        letter-spacing:1px;
+    }
+    .row { 
+        margin-bottom:16px; 
+        font-size:16px; 
+        display:flex; 
+        align-items:flex-start; 
+    }
+    .label { 
+        width:160px; 
+        font-weight:600; 
+        color:#1e3c4f; 
+    }
+    .content { 
+        flex:1; 
+        line-height:1.9;
+    }
+
+    /* 上滑渐入动画 跟首页完全一致 */
+    .fade-up {
+        opacity: 0;
+        transform: translateY(40px) scale(0.96);
+        transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1),
+                    transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .fade-up.active {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+
+    /* 全站统一底部 */
+    .footer {
+        background:#1e3c4f;
+        color:#e0e6ea;
+        padding:4rem 3rem 2rem;
+        margin-top:2rem;
+    }
+    .footer-content {
+        display:flex;
+        justify-content:space-between;
+        flex-wrap:wrap;
+        gap:2rem;
+        max-width:1200px;
+        margin:0 auto;
+        border-bottom:1px solid rgba(255,255,255,0.2);
+        padding-bottom:2rem;
+    }
+    .footer-content h3 {
+        font-family: 'Cormorant Garamond', serif;
+        font-size:1.2rem;
+        margin-bottom:1rem;
+        color:#fff;
+        font-weight:400;
+    }
+    .copyright {
+        text-align:center;
+        margin-top:2rem;
+        font-size:12px;
+        opacity:0.8;
+    }
+
+    /* ========== 【新增2】数字人容器样式（全站统一） ========== */
+    #live2d-container {
+        position: fixed;
+        bottom: 20px;
+        left: 20px;
+        width: 280px;
+        height: 400px;
+        z-index: 9999;
+        pointer-events: auto;
+    }
+</style>
+</head>
+<body>
+    <!-- ========== 【新增3】数字人容器（固定在body最顶部） ========== -->
+    <div id="live2d-container"></div>
+
+<!-- 导航 -->
+<nav class="main-nav">
+    <div class="logo">灵山胜境</div>
+    <div class="nav-links">
+        <a href="../index.html">首页</a>
+        <a href="../culture.html">灵山文化</a>
+        <a href="../scenic.html">景点介绍</a>
+        <a href="../guide.html">游览攻略</a>
+        <a href="../message.html">留言</a>
+    </div>
+</nav>
+
+<div class="container fade-up">
+    <a href="../scenic.html" class="back">← 返回景点列表</a>
+    <img src="../images/37eb0004a7bdcf67b7d0~tplv-be4g95zd3a-image.jpeg" class="spot-img" alt="灵山大照壁">
+    <div class="card">
+        <div class="title">灵山大照壁</div>
+        <div class="row"><div class="label">景区名称：</div><div class="content">灵山胜境</div></div>
+        <div class="row"><div class="label">景点ID：</div><div class="content">LS-001</div></div>
+        <div class="row"><div class="label">景点名称：</div><div class="content">灵山大照壁</div></div>
+        <div class="row"><div class="label">具体位置：</div><div class="content">景区入口处</div></div>
+        <div class="row"><div class="label">建筑/景观参数：</div><div class="content">长39.8m，高7m，青石雕刻</div></div>
+        <div class="row"><div class="label">核心功能：</div><div class="content">门户景观、文化序章</div></div>
+        <div class="row"><div class="label">文化内涵：</div><div class="content">灵山文化开篇，华夏第一壁</div></div>
+        <div class="row"><div class="label">详细介绍：</div><div class="content">灵山大照壁位于景区入口处，面朝太湖，背靠景区核心区域，是进入灵山胜境的第一道视觉屏障与景观节点。照壁长39.8米，高7米，采用优质青石雕刻而成，被誉为“华夏第一壁”。正面由赵朴初先生亲笔题写鎏金“灵山胜境”四字，笔力遒劲；背面刻有《小灵山》诗，将小灵山与印度灵鹫山媲美，奠定景区佛教文化基调。照壁与太湖相映，气势恢弘，是入园第一打卡点。</div></div>
+        <div class="row"><div class="label">游玩亮点：</div><div class="content">入园第一景、气势宏伟、文化厚重</div></div>
+        <div class="row"><div class="label">演艺/开放信息：</div><div class="content">全天开放</div></div>
+    </div>
+</div>
+
+<!-- 底部 -->
+<footer class="footer">
+<div class="footer-content">
+<div>
+<h3>灵山胜境</h3>
+<p>地址：江苏省无锡市滨湖区马山镇</p>
+<p>电话：0510-85680366</p>
+</div>
+<div>
+<h3>关注我们</h3>
+<p>微信：灵山胜境</p>
+<p>微博：灵山胜境官方</p>
+</div>
+</div>
+<div class="copyright">© 2026 灵山胜境旅游网</div>
+</footer>
+
+<!-- 滚动上滑动画 JS（和全站统一） -->
+<script>
+const fadeEls = document.querySelectorAll('.fade-up');
+function checkFade(){
+    fadeEls.forEach(el=>{
+        const rect = el.getBoundingClientRect();
+        if(rect.top < window.innerHeight - 80){
+            el.classList.add('active');
+        }
+    })
+}
+window.addEventListener('scroll', checkFade);
+window.addEventListener('load', checkFade);
+</script>
+
+<!-- ========== 【新增4】子目录数字人主JS（路径带 ../ ） ========== -->
+<script src="../live2d-character.js"></script>
+<script src="../chat.js"></script>
+
+</body>
+</html>
