@@ -8,28 +8,21 @@
         messagesContainer: null,
 
         init: function() {
-            this.setupEventListeners();
-        },
-
-        setupEventListeners: function() {
-            const container = document.getElementById('digital-human-container');
-            if (container) {
-                container.addEventListener('click', () => {
-                    if (!this.dialogOpen) {
-                        this.openChatDialog();
-                    }
-                });
-            }
+            // 纯UI管理器，不绑定点击事件 — 由 widget.js 统一处理交互
         },
 
         openChatDialog: function() {
+            // 防重复：已打开则直接返回
+            if (this.dialogOpen) return;
+            if (document.getElementById('chat-dialog')) return;
+
             this.dialogOpen = true;
 
             const dialog = document.createElement('div');
             dialog.id = 'chat-dialog';
             dialog.style.cssText = `
                 position: fixed;
-                left: 230px;
+                left: 270px;
                 bottom: 20px;
                 width: 380px;
                 height: 550px;

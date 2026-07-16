@@ -212,10 +212,7 @@ public class AdminController {
     @ResponseBody
     public Map<String, Object> saveAvatarConfig(@RequestParam(required = false) Integer id,
                                                  @RequestParam String avatarUrl,
-                                                 @RequestParam(required = false) String imageUrl,
-                                                 @RequestParam String clothingStyle,
                                                  @RequestParam String voiceType,
-                                                 @RequestParam String sceneStyle,
                                                  @RequestParam(required = false) Integer isActive,
                                                  HttpSession session) {
         if (!isLogin(session)) {
@@ -226,10 +223,7 @@ public class AdminController {
             DigitalHumanConfig config = new DigitalHumanConfig();
             config.setId(id);
             config.setAvatarUrl(avatarUrl);
-            if (imageUrl != null) config.setImageUrl(imageUrl);
-            config.setClothingStyle(clothingStyle);
             config.setVoiceType(voiceType);
-            config.setSceneStyle(sceneStyle);
             config.setIsActive(isActive != null ? isActive : 0);
 
             digitalHumanService.saveConfig(config);
@@ -237,31 +231,6 @@ public class AdminController {
         } catch (Exception e) {
             e.printStackTrace();
             return Map.of("code", 500, "msg", "保存失败: " + e.getMessage());
-        }
-    }
-
-    @PostMapping("/avatar/upload-image")
-    @ResponseBody
-    public Map<String, Object> uploadAvatarImage(@RequestParam("file") MultipartFile file) {
-        try {
-            String originalName = file.getOriginalFilename();
-            String ext = originalName != null ? originalName.substring(originalName.lastIndexOf('.')) : ".png";
-            String fileName = UUID.randomUUID().toString() + ext;
-
-            // 使用绝对路径保存到项目根目录下的 uploads 文件夹
-            String userDir = System.getProperty("user.dir");
-            Path uploadDir = Paths.get(userDir, "uploads", "digital-human", "characters");
-            if (!Files.exists(uploadDir)) Files.createDirectories(uploadDir);
-
-            Path targetFile = uploadDir.resolve(fileName);
-            file.transferTo(targetFile.toFile());
-
-            String imageUrl = "/uploads/digital-human/characters/" + fileName;
-            log.info("✅ 数字人形象图片上传成功: {}", imageUrl);
-            return Map.of("code", 200, "imageUrl", imageUrl);
-        } catch (Exception e) {
-            log.error("❌ 上传失败", e);
-            return Map.of("code", 500, "msg", "上传失败: " + e.getMessage());
         }
     }
 

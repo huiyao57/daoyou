@@ -19,8 +19,12 @@
 
         init: function(live2dModel) {
             this.model = live2dModel;
-            this._retryFindParams(0);
-            console.log('✅ Live2D 口型管理器初始化完成');
+            try {
+                this._retryFindParams(0);
+                console.log('✅ Live2D 口型管理器初始化完成');
+            } catch (e) {
+                console.warn('❌ Live2D 口型管理器初始化异常(已安全忽略):', e);
+            }
         },
 
         _retryFindParams: function(attempt) {
@@ -49,7 +53,13 @@
                 console.log('第' + (attempt + 1) + '次重试成功，coreModel 已就绪');
                 console.log('getParameterCount:', typeof coreModel.getParameterCount === 'function' ? '✅ 存在' : '❌ 不存在');
                 console.log('setParameterValueById:', typeof coreModel.setParameterValueById === 'function' ? '✅ 存在' : '❌ 不存在');
-                this.findMouthParams();
+
+                // 安全查找口型参数 (用 try-catch 保护)
+                try {
+                    this.findMouthParams();
+                } catch (e) {
+                    console.warn('❌ findMouthParams 异常(已捕获):', e);
+                }
             } else {
                 if (attempt === 0 || attempt === 5 || attempt === 10) {
                     console.log('等待 coreModel 就绪... 尝试 #' + (attempt + 1),
@@ -67,41 +77,138 @@
                 return;
             }
 
-            const coreModel = this.model.internalModel.coreModel;
+            const internalModel = this.model.internalModel;
+            const coreModel = internalModel.coreModel;
             if (!coreModel) return;
 
-            // Cubism SDK 5.0 API: 使用 getParameterCount + getParameterId(i)
-            // 注意: getParameterIds() 在 SDK 5 中不存在!
-            if (typeof coreModel.getParameterCount === 'function') {
-                const paramCount = coreModel.getParameterCount();
-                console.log('✅ 参数总数:', paramCount);
+            try {
+                // 策略 1: 尝试从 internalModel (CubismModel 框架层) 获取参数 ID
+                if (this._findParamsViaInternalModel(internalModel, coreModel)) return;
 
-                for (let i = 0; i < paramCount; i++) {
-                    const id = coreModel.getParameterId(i);
+                // 策略 2: 尝试从 coreModel 的内部数组获取
+                if (this._findParamsViaCoreModel(coreModel)) return;
 
-                    // 找嘴部开合参数
-                    if (id.includes('MouthOpenY') || id.includes('mouth_open')) {
-                        this.mouthParamId = id;
-                        console.log('✅ 找到口型参数:', this.mouthParamId);
-                    }
+                // 策略 3: 通过已知参数名直接查找 (setParameterValueById 已验证可用)
+                console.log('尝试通过已知参数名查找...');
+                this._tryKnownParamIds(coreModel);
 
-                    // 找元音参数
-                    switch(id) {
-                        case 'ParamA': this.vowelParamIds.a = id; break;
-                        case 'ParamI': this.vowelParamIds.i = id; break;
-                        case 'ParamU': this.vowelParamIds.u = id; break;
-                        case 'ParamE': this.vowelParamIds.e = id; break;
-                        case 'ParamO': this.vowelParamIds.o = id; break;
-                    }
-                }
-
-                if (!this.mouthParamId) {
-                    console.warn('❌ 未找到 ParamMouthOpenY (遍历了 ' + paramCount + ' 个参数)');
-                }
                 console.log('✅ 元音参数:', this.vowelParamIds);
+            } catch (e) {
+                console.warn('❌ findMouthParams 异常(已安全忽略):', e);
+            }
+        },
 
-            } else {
-                console.warn('❌ coreModel.getParameterCount 不是函数, 无法查找口型参数');
+        /**
+         * 策略 1: 通过 CubismModel 框架层 API 获取参数
+         * Cubism SDK 4/5 JS Framework 提供 getParamID(index) 方法
+         */
+        _findParamsViaInternalModel: function(internalModel, coreModel) {
+            try {
+                const paramCount = coreModel.getParameterCount();
+
+                // 尝试 internalModel.getParamID(i) — CubismModel 框架方法
+                if (typeof internalModel.getParamID === 'function') {
+                    console.log('✅ 使用 internalModel.getParamID(i) 遍历参数');
+                    for (let i = 0; i < paramCount; i++) {
+                        const id = internalModel.getParamID(i);
+                        if (!id) continue;
+                        this._checkParamId(id);
+                    }
+                    return this.mouthParamId !== null;
+                }
+
+                // 尝试 internalModel._parameterIds 数组
+                if (internalModel._parameterIds && Array.isArray(internalModel._parameterIds)) {
+                    console.log('✅ 使用 internalModel._parameterIds 数组');
+                    internalModel._parameterIds.forEach((id) => {
+                        if (id) this._checkParamId(id);
+                    });
+                    return this.mouthParamId !== null;
+                }
+
+                return false;
+            } catch (e) {
+                console.warn('_findParamsViaInternalModel 失败:', e);
+                return false;
+            }
+        },
+
+        /**
+         * 策略 2: 通过 CoreModel 内部属性获取参数
+         */
+        _findParamsViaCoreModel: function(coreModel) {
+            try {
+                const paramCount = coreModel.getParameterCount();
+
+                // 尝试 coreModel._parameterIds (Cubism Core JS 绑定的内部数组)
+                if (coreModel._parameterIds) {
+                    const ids = coreModel._parameterIds;
+                    console.log('✅ 使用 coreModel._parameterIds, 类型:', typeof ids, '长度:', ids.length || '?');
+                    if (Array.isArray(ids)) {
+                        ids.forEach((id) => { if (id) this._checkParamId(id); });
+                        return this.mouthParamId !== null;
+                    }
+                    // 可能是对象/映射
+                    for (const key in ids) {
+                        const id = ids[key];
+                        if (typeof id === 'string') this._checkParamId(id);
+                    }
+                    return this.mouthParamId !== null;
+                }
+
+                return false;
+            } catch (e) {
+                console.warn('_findParamsViaCoreModel 失败:', e);
+                return false;
+            }
+        },
+
+        /**
+         * 策略 3: 通过已知参数 ID 字符串直接查询索引
+         * 对于已知参数名, 可用 getParameterIndex(id) 确认存在
+         */
+        _tryKnownParamIds: function(coreModel) {
+            // 已知的口型参数 ID
+            const mouthIds = ['ParamMouthOpenY', 'MouthOpenY', 'mouth_open', 'MouthOpen'];
+            for (const id of mouthIds) {
+                try {
+                    const idx = coreModel.getParameterIndex(id);
+                    if (idx >= 0) {
+                        this.mouthParamId = id;
+                        console.log('✅ 通过已知ID找到口型参数:', id, 'index:', idx);
+                        break;
+                    }
+                } catch (e) { /* 参数不存在 */ }
+            }
+
+            // 已知的元音参数 ID
+            const vowelChecks = { a: 'ParamA', i: 'ParamI', u: 'ParamU', e: 'ParamE', o: 'ParamO' };
+            for (const [key, id] of Object.entries(vowelChecks)) {
+                try {
+                    const idx = coreModel.getParameterIndex(id);
+                    if (idx >= 0) {
+                        this.vowelParamIds[key] = id;
+                        console.log('✅ 找到元音参数:', id, 'index:', idx);
+                    }
+                } catch (e) { /* 参数不存在 */ }
+            }
+        },
+
+        /** 检查单个参数 ID 是否为口型或元音参数 */
+        _checkParamId: function(id) {
+            if (!id) return;
+            // 找嘴部开合参数
+            if (id.includes('MouthOpenY') || id.includes('mouth_open') || id.includes('MouthOpen')) {
+                this.mouthParamId = id;
+                console.log('✅ 找到口型参数:', this.mouthParamId);
+            }
+            // 找元音参数
+            switch(id) {
+                case 'ParamA': this.vowelParamIds.a = id; break;
+                case 'ParamI': this.vowelParamIds.i = id; break;
+                case 'ParamU': this.vowelParamIds.u = id; break;
+                case 'ParamE': this.vowelParamIds.e = id; break;
+                case 'ParamO': this.vowelParamIds.o = id; break;
             }
         },
 
@@ -353,23 +460,54 @@
             const coreModel = this.model.internalModel.coreModel;
             if (!coreModel || typeof coreModel.getParameterCount !== 'function') return;
 
-            // Cubism SDK 5.0: 遍历参数找 EyeLOpen / EyeROpen
-            const paramCount = coreModel.getParameterCount();
-            let eyeL = null, eyeR = null;
+            try {
+                // 查找眼晴参数: EyeLOpen / EyeROpen
+                let eyeL = null, eyeR = null;
 
-            for (let i = 0; i < paramCount; i++) {
-                const id = coreModel.getParameterId(i);
-                if (id.includes('EyeLOpen')) eyeL = id;
-                if (id.includes('EyeROpen')) eyeR = id;
-            }
+                // 方法 1: 遍历 internalModel._parameterIds 或 internalModel.getParamID
+                const internalModel = this.model.internalModel;
+                const paramCount = coreModel.getParameterCount();
 
-            if (eyeL) {
-                coreModel.setParameterValueById(eyeL, 0);
-                setTimeout(() => coreModel.setParameterValueById(eyeL, 1), 150);
-            }
-            if (eyeR) {
-                coreModel.setParameterValueById(eyeR, 0);
-                setTimeout(() => coreModel.setParameterValueById(eyeR, 1), 150);
+                for (let i = 0; i < paramCount; i++) {
+                    let id = null;
+                    if (typeof internalModel.getParamID === 'function') {
+                        id = internalModel.getParamID(i);
+                    } else if (coreModel._parameterIds && coreModel._parameterIds[i]) {
+                        id = coreModel._parameterIds[i];
+                    } else {
+                        try {
+                            id = coreModel.getParameterId(i);
+                        } catch(e) {}
+                    }
+                    if (!id) continue;
+                    if (id.includes('EyeLOpen')) eyeL = id;
+                    if (id.includes('EyeROpen')) eyeR = id;
+                }
+
+                // 方法 2: 尝试已知 ID
+                if (!eyeL) {
+                    try {
+                        const idx = coreModel.getParameterIndex('ParamEyeLOpen');
+                        if (idx >= 0) eyeL = 'ParamEyeLOpen';
+                    } catch(e) {}
+                }
+                if (!eyeR) {
+                    try {
+                        const idx = coreModel.getParameterIndex('ParamEyeROpen');
+                        if (idx >= 0) eyeR = 'ParamEyeROpen';
+                    } catch(e) {}
+                }
+
+                if (eyeL) {
+                    coreModel.setParameterValueById(eyeL, 0);
+                    setTimeout(() => coreModel.setParameterValueById(eyeL, 1), 150);
+                }
+                if (eyeR) {
+                    coreModel.setParameterValueById(eyeR, 0);
+                    setTimeout(() => coreModel.setParameterValueById(eyeR, 1), 150);
+                }
+            } catch (e) {
+                console.warn('❌ performBlink 异常:', e);
             }
         },
 
@@ -380,6 +518,7 @@
             console.group('🔍 Live2DManager 调试信息');
             console.log('model:', !!this.model);
             console.log('mouthParamId:', this.mouthParamId);
+            console.log('vowelParamIds:', this.vowelParamIds);
             if (this.model) {
                 const modelKeys = Object.keys(this.model);
                 console.log('model 属性:', modelKeys);
@@ -396,8 +535,61 @@
                 // speak 方法
                 console.log('model.speak:', typeof this.model.speak === 'function');
                 console.log('model.stopSpeaking:', typeof this.model.stopSpeaking === 'function');
+
+                // 深入 coreModel API 检查
+                if (this.model.internalModel) {
+                    const im = this.model.internalModel;
+                    console.group('internalModel (CubismModel) API:');
+                    const imMethods = Object.getOwnPropertyNames(Object.getPrototypeOf(im))
+                        .filter(k => typeof im[k] === 'function')
+                        .sort();
+                    console.log('methods:', imMethods);
+                    console.log('_parameterIds:', im._parameterIds);
+                    if (im.coreModel) {
+                        const cm = im.coreModel;
+                        console.group('coreModel (Core) API:');
+                        // 获取 Wrapper/Proxy 上的方法
+                        const cmMethods = Object.getOwnPropertyNames(Object.getPrototypeOf(cm))
+                            .filter(k => typeof cm[k] === 'function')
+                            .sort();
+                        console.log('prototype methods:', cmMethods);
+                        // 获取自有属性
+                        const cmOwn = Object.getOwnPropertyNames(cm)
+                            .filter(k => !k.startsWith('_'))
+                            .sort();
+                        console.log('own keys:', cmOwn);
+                        console.log('_parameterIds:', cm._parameterIds);
+                        // 测试已知 API
+                        console.log('getParameterCount:', typeof cm.getParameterCount);
+                        console.log('getParameterIndex:', typeof cm.getParameterIndex);
+                        console.log('getParameterId:', typeof cm.getParameterId);
+                        console.log('setParameterValueById:', typeof cm.setParameterValueById);
+                        // 遍历参数名称
+                        try {
+                            const count = cm.getParameterCount();
+                            console.log('参数总数:', count);
+                            for (let i = 0; i < Math.min(count, 50); i++) {
+                                let id = null;
+                                // 尝试各种方法
+                                if (typeof im.getParamID === 'function') {
+                                    id = im.getParamID(i);
+                                } else if (cm._parameterIds && cm._parameterIds[i]) {
+                                    id = cm._parameterIds[i];
+                                }
+                                if (id) {
+                                    console.log('  参数[' + i + ']:', id, '=', cm.getParameterValueByIndex(i));
+                                } else {
+                                    console.log('  参数[' + i + ']: (无法获取ID) value=', cm.getParameterValueByIndex(i));
+                                }
+                            }
+                        } catch(e) {
+                            console.warn('遍历参数失败:', e);
+                        }
+                        console.groupEnd();
+                    }
+                    console.groupEnd();
+                }
             }
-            console.log('vowelParamIds:', this.vowelParamIds);
             console.groupEnd();
         }
     };

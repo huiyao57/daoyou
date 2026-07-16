@@ -7,6 +7,7 @@ import com.scenic.service.InteractionLogService;
 import com.scenic.util.DoubaoChatUtil;
 import com.scenic.util.EmbeddingUtil;
 import com.scenic.util.MilvusUtil;
+import com.scenic.util.SentimentAnalysisUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -37,6 +38,9 @@ public class ChatController {
 
     @Autowired
     private DigitalHumanService digitalHumanService;
+
+    @Autowired
+    private SentimentAnalysisUtil sentimentAnalysisUtil;
 
     private final ExecutorService executor = Executors.newCachedThreadPool();
 
@@ -89,7 +93,9 @@ public class ChatController {
             InteractionLog logEntry = new InteractionLog();
             logEntry.setUserQuestion(question);
             logEntry.setAiAnswer(answer);
-            logEntry.setEmotionTag("一般");
+            // 情感分析：基于用户问题+AI回答综合判断
+            String emotionTag = sentimentAnalysisUtil.analyzeSentimentTag(question, answer);
+            logEntry.setEmotionTag(emotionTag);
             logEntry.setCreateTime(LocalDateTime.now());
             interactionLogService.saveLog(logEntry);
 
@@ -137,7 +143,9 @@ public class ChatController {
                 final InteractionLog log = new InteractionLog();
                 log.setUserQuestion(finalQuestion);
                 log.setAiAnswer(answer);
-                log.setEmotionTag("一般");
+                // 情感分析：基于用户问题+AI回答综合判断
+                String emotionTag = sentimentAnalysisUtil.analyzeSentimentTag(finalQuestion, answer);
+                log.setEmotionTag(emotionTag);
                 log.setCreateTime(LocalDateTime.now());
                 interactionLogService.saveLog(log);
 

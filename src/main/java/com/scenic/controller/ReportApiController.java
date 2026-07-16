@@ -29,4 +29,9 @@ public class ReportApiController {
         int count = interactionLogService.getTodayCount();
         return Map.of("count", count, "date", java.time.LocalDate.now().toString());
     }
+
+    @GetMapping("/full-report")
+    public Map<String, Object> getFullReport() {
+        return interactionLogService.buildReport();
+    }
 }
